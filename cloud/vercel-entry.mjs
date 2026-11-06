@@ -1,0 +1,41 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { handleApi } from './api.mjs';
+import { getAdapterDb } from './db-adapter.mjs';
+
+const security = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'same-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+};
+
+const staticMap = {
+  '/': ['web/index.html', 'text/html; charset=utf-8'],
+  '/app.js': ['web/app.js', 'text/javascript; charset=utf-8'],
+  '/online.js': ['web/online.js', 'text/javascript; charset=utf-8'],
+  '/keyboards.js': ['web/keyboards.js', 'text/javascript; charset=utf-8'],
+  '/style.css': ['web/style.css', 'text/css; charset=utf-8'],
+  '/favicon.svg': ['web/favicon.svg', 'image/svg+xml']
+};
+
+export async function handleVercelWebRequest(request) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  if (path.startsWith('/api/')) {
+    const db = await getAdapterDb();
+    const response = await handleApi(request, db);
+    for (const [k, v] of Object.entries(security)) response.headers.set(k, v);
+    if (url.protocol === 'https:') response.headers.set('Strict-Transport-Security', 'max-age=31536000');
+    return response;
+  }
+  const asset = staticMap[path];
+  if (asset && (request.method === 'GET' || request.method === 'HEAD')) {
+    const body = request.method === 'HEAD' ? null : readFileSync(join(process.cwd(), asset[0]), 'utf8');
+    return new Response(body, {
+      status: 200,
+      headers: { ...security, 'Content-Type': asset[1], 'Cache-Control': 'no-cache' }
+    });
+  }
+  return new Response('No encontramos esta página.', { status: 404, headers: security });
+}

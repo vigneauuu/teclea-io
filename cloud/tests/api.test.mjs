@@ -89,3 +89,12 @@ test('login rate limiting persists in the database',async t=>{
  const f=setup(t),a=f.client();for(let i=0;i<12;i++)assert.equal((await a.req('login',{username:'',password:''})).status,400);
  assert.equal((await a.req('login',{username:'',password:''})).status,429);f.advance(61000);assert.equal((await a.req('login',{username:'',password:''})).status,400);
 });
+test('Vercel entry serves static UI and API routes over db-adapter',async t=>{
+ const {handleVercelWebRequest}=await import('../vercel-entry.mjs');
+ const home=await handleVercelWebRequest(new Request('https://teclea.vercel.app/'));
+ assert.equal(home.status,200);
+ assert.match(await home.text(),/Teclea\.io/);
+ const health=await handleVercelWebRequest(new Request('https://teclea.vercel.app/api/health'));
+ assert.equal(health.status,200);
+ assert.equal((await health.json()).service,'teclea');
+});

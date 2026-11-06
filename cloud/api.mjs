@@ -70,7 +70,8 @@ export async function handleApi(request,db,clock=Date.now){
   const origin=request.headers.get('Origin');if(origin&&origin!==url.origin)fail(403,'Origen no autorizado.');
   const body=await readBody(request);
   if(path==='/api/register'||path==='/api/login'){
-   await limited(db,'auth:'+digest(request.headers.get('CF-Connecting-IP')||'local'),now,12);
+   const clientIp=request.headers.get('CF-Connecting-IP')||request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()||'local';
+   await limited(db,'auth:'+digest(clientIp),now,12);
    const name=typeof body.username==='string'?body.username.trim().toLowerCase():'';
    if(!/^[a-z0-9_]{3,24}$/.test(name)||typeof body.password!=='string'||body.password.length<10||body.password.length>128)fail(400,'Usuario: 3–24 letras, números o _. Contraseña: 10–128 caracteres.');
    const user=await first(db,'SELECT * FROM tc_users WHERE username=?',name);let uid;

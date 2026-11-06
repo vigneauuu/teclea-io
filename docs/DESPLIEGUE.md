@@ -29,6 +29,23 @@ Consultado GitHub Education de la cuenta existente: muestra el botón de iniciar
 
 Se intentó consultar el registro RDAP de teclea.io; el servicio rechazó la consulta. La ausencia de una página o resultados de búsqueda no demuestra disponibilidad ni reserva de marca. `teclea.io` no se compró ni conectó. El nombre de la app puede usarse mientras el enlace asignado sea el indicado arriba. Un dominio propio requiere comprobar disponibilidad, precio/renovación y autorización de compra antes de registrarlo.
 
+## Despliegue en Vercel (`teclea.vercel.app`)
+
+Para publicar con un enlace limpio `*.vercel.app` sin referencias a `chatgpt.site`:
+
+1. Se añadieron `vercel.json`, `api/teclea.mjs`, `cloud/vercel-entry.mjs` y `cloud/db-adapter.mjs`. Todas las rutas de la aplicación (`/` y `/api/*`) se sirven con la misma lógica e interfaz que en el Worker.
+2. **Base de datos en Vercel:**
+   - **Persistencia permanente (recomendado):** Crea una base gratuita en [Turso](https://turso.tech) (SQLite/libSQL en la nube, plan gratuito sin tarjeta) y configura en tu proyecto de Vercel las variables de entorno `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`. El adaptador `cloud/db-adapter.mjs` aplica automáticamente la migración de `drizzle/0000_shocking_otto_octavius.sql` en la primera petición si las tablas no existen.
+   - **Modo rápido sin variables externas:** Si no defines `TURSO_DATABASE_URL`, `cloud/db-adapter.mjs` utiliza automáticamente `node:sqlite` en `/tmp/teclea-vercel.sqlite` (funcional de inmediato para pruebas, aunque en funciones serverless el almacenamiento `/tmp` se reinicia cuando la instancia se apaga).
+3. **Cómo publicar en Vercel (2 opciones):**
+   - **Desde la web de Vercel (recomendado si tu repo privado ya está en GitHub):** Entra en [vercel.com/new](https://vercel.com/new) con tu cuenta de GitHub, importa el repositorio privado `vigneauuu/teclario`, ponle de nombre `teclea` y pulsa **Deploy**. Quedará en `https://teclea.vercel.app`.
+   - **Desde la terminal:**
+     ```sh
+     export PATH="/home/matias/.local/share/teclea-runtime/node-v24.22.2-linux-x64/bin:$PATH"
+     npx --yes vercel login
+     npx --yes vercel --prod --yes
+     ```
+
 ## Investigación técnica
 
 - [Cloudflare D1: batch y consultas](https://developers.cloudflare.com/d1/worker-api/d1-database/)

@@ -104,3 +104,7 @@ Terminar lo que quedó pendiente tras cortarse por límite de uso, evitar el enl
      - **.TECH** regala 1 año de dominio `.tech` (ej. **`teclea.tech`**).
      - **Namecheap** regala 1 año de `.me` (ej. **`tecleando.me`**, ya que `teclea.me` tiene NS activos).
    - **Alternativa 100 % gratuita e inmediata sin tarjeta ni dominio comprado:** desplegar este mismo Worker + D1 en una cuenta propia de Cloudflare (`npx wrangler login` y `npx wrangler deploy`) para obtener **`https://teclea.<tu-subdominio>.workers.dev`**, o en Vercel (`https://teclea.vercel.app`), eliminando por completo `chatgpt.site` de la URL.
+5. **Adaptación lista para Vercel (`vercel.json`, `api/teclea.mjs`, `cloud/vercel-entry.mjs`, `cloud/db-adapter.mjs`):**
+   - Matías eligió la opción de **Vercel** (`teclea.vercel.app`) para guardar los cupones del Student Pack para un próximo proyecto.
+   - Se implementó `api/teclea.mjs` y `vercel.json` junto con `cloud/db-adapter.mjs`, que soporta tanto una base SQLite/libSQL persistente en la nube mediante **Turso** (`TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`, con auto-migración inicial desde `drizzle/`) como fallback inmediato a `node:sqlite` en `/tmp/teclea-vercel.sqlite`.
+   - 9 pruebas de integración en `npm test` aprobadas (incluyendo prueba del handler de Vercel) y `npm run build` verificado.

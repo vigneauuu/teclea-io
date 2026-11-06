@@ -53,7 +53,7 @@ El polling del rival es aproximadamente 1 s; envío de pulsaciones agrupadas ~15
 1. [x] Verificado acceso público y prueba de humo completa (`scripts/smoke-live.mjs`) sobre el sitio alojado.
 2. [x] Añadidas capas `Shift` y `AltGr`, indicador de teclas muertas y fichas orientativas por marca en `web/keyboards.js` y `web/app.js`.
 3. [x] Añadida exportación (JSON) y eliminación de cuenta con borrado en cascada (`/api/account/export`, `/api/account/delete`).
-4. Decidir e implementar el cambio de enlace público (Cloudflare Workers propio `teclea.<subdominio>.workers.dev`, dominio gratuito del GitHub Student Pack como `teclea.live` / `teclea.tech` / `tecleando.me`, o compra de `teclea.io`).
+4. [x] Configurado soporte completo para despliegue en **Vercel** (`vercel.json`, `api/teclea.mjs`, `cloud/vercel-entry.mjs`, `cloud/db-adapter.mjs` con soporte para Turso/libSQL persistente y fallback `node:sqlite`), por elección de Matías (`teclea.vercel.app`) para reservar sus cupones del Student Pack para futuros proyectos. Falta únicamente autenticar Vercel o hacer `git push` e importar en `vercel.com/new`.
 5. Adaptar ejercicios por posición para QWERTZ/AZERTY/Dvorak/Colemak; el curso inicial sigue siendo QWERTY/español.
 6. Completar fotografías propias/licenciadas de modelos físicos y mejorar online con historial de partidas y matchmaking.
 
