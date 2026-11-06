@@ -47,7 +47,8 @@
 - [x] Solo mantiene diez niveles y progreso.
 - [x] Duelo real 1v1 por sala/código/enlace, salida y ganador comunes.
 - [x] Worker y D1 con migraciones, hashes de contraseña compatibles con runtime y pruebas.
-- [ ] Verificar despliegue público terminal y acceso sin sesión (estado definitivo en SESIONES.md).
-- [ ] Completar recuperación/exportación/borrado de cuenta, operación y retención.
-- [ ] Investigar dominio propio con precio/renovación; no comprado ni disponibilidad confirmada.
+- [x] Verificar despliegue público terminal y acceso sin sesión (estado definitivo en SESIONES.md).
+- [x] Exportación (JSON) y borrado de cuenta desde la interfaz (`/api/account/export` y `/api/account/delete`); recuperación de contraseña aún pendiente.
+- [x] Capas Shift/AltGr, indicador de teclas muertas y fichas de referencia por marca en `web/keyboards.js`.
+- [ ] Elegir y conectar enlace/dominio definitivo sin `chatgpt.site` (ver opciones en SESIONES.md).
 - [ ] Ampliar online: historial, reconexión avanzada, luego matchmaking y escalado WebSocket si se justifica.

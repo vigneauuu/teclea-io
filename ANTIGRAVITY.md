@@ -50,12 +50,12 @@ El polling del rival es aproximadamente 1 s; envío de pulsaciones agrupadas ~15
 
 ## Siguiente trabajo
 
-1. Verificar acceso público/estado de despliegue si fue interrumpido, sin crear otra identidad de Site.
-2. Completar catálogo visual verificable: marca/modelo/variante, imágenes autorizadas y datos de geometría/capas separados. Primer caso ASUS VivoBook X415DA/M415DA.
-3. Adaptar ejercicios por posición para QWERTZ/AZERTY/Dvorak/Colemak; el curso inicial sigue siendo QWERTY/español.
-4. Cuenta: recuperación, exportación/borrado, políticas y pruebas operativas.
-5. Mejorar online con historial de partidas, reconexión más detallada y observabilidad sin secretos; luego evaluar matchmaking.
-6. Dominio: no se confirmó disponibilidad de teclea.io. GitHub Education muestra «Start an application», sin paquete activo confirmado. No inventar beneficios canjeados.
+1. [x] Verificado acceso público y prueba de humo completa (`scripts/smoke-live.mjs`) sobre el sitio alojado.
+2. [x] Añadidas capas `Shift` y `AltGr`, indicador de teclas muertas y fichas orientativas por marca en `web/keyboards.js` y `web/app.js`.
+3. [x] Añadida exportación (JSON) y eliminación de cuenta con borrado en cascada (`/api/account/export`, `/api/account/delete`).
+4. Decidir e implementar el cambio de enlace público (Cloudflare Workers propio `teclea.<subdominio>.workers.dev`, dominio gratuito del GitHub Student Pack como `teclea.live` / `teclea.tech` / `tecleando.me`, o compra de `teclea.io`).
+5. Adaptar ejercicios por posición para QWERTZ/AZERTY/Dvorak/Colemak; el curso inicial sigue siendo QWERTY/español.
+6. Completar fotografías propias/licenciadas de modelos físicos y mejorar online con historial de partidas y matchmaking.
 
 ## Contexto del producto
 

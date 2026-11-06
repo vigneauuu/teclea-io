@@ -47,6 +47,11 @@ test('all solo levels unlock in order and remain isolated across accounts',async
  assert.deepEqual((await b.req('session')).data.preferences,{});
  await a.req('logout',{});await a.req('login',{username:'alice',password:'Testing-a-long-password'});
  assert.equal((await a.req('session')).data.preferences.tutorialDone,true);
+ const exported=await a.req('account/export',{});
+ assert.equal(exported.status,200);assert.equal(exported.data.account.username,'alice');assert.equal(exported.data.attempts.length,10);
+ assert.equal((await a.req('account/delete',{confirm:'wrong'})).status,400);
+ assert.equal((await a.req('account/delete',{confirm:'alice'})).status,200);
+ assert.equal((await a.req('session')).data.user,null);
 });
 test('room capacity is two, outsiders cannot read and countdown needs both players',async t=>{
  const f=setup(t),{a,b,code}=await roomPair(f),c=f.client();await c.register('carol');

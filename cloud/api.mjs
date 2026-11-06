@@ -90,6 +90,18 @@ export async function handleApi(request,db,clock=Date.now){
   if(!s)fail(401,'Inicia sesión para continuar.');
   if(!same(request.headers.get('X-CSRF-Token'),s.csrf))fail(403,'Sesión desactualizada. Recarga la página.');
   if(path==='/api/logout'){await run(db,'DELETE FROM tc_sessions WHERE token=?',s.token);return json({ok:true},200,{'Set-Cookie':cookie('',url,true)});}
+  if(path==='/api/account/export'){
+   const [p,attempts]=await Promise.all([
+    first(db,'SELECT payload FROM tc_preferences WHERE uid=?',s.uid),
+    all(db,'SELECT lesson,accuracy,wpm,passed,created FROM tc_attempts WHERE uid=? ORDER BY created',s.uid)
+   ]);
+   return json({account:{username:s.username},preferences:p?JSON.parse(p.payload):{},attempts,exportedAt:now});
+  }
+  if(path==='/api/account/delete'){
+   if(body.confirm!==s.username)fail(400,'Escribe tu nombre de usuario exacto para confirmar el borrado.');
+   await run(db,'DELETE FROM tc_users WHERE id=?',s.uid);
+   return json({ok:true},200,{'Set-Cookie':cookie('',url,true)});
+  }
   if(path==='/api/preferences'){
    const value={};
    if(body.layout!==undefined){if(typeof body.layout!=='string'||body.layout.length>40)fail(400,'Mapa inválido.');value.layout=body.layout;}
