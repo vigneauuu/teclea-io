@@ -9,4 +9,4 @@
 7. La versión cloud se prueba con `npm test` y `npm run build`; las pruebas Python son del prototipo anterior. Para cambios de interacción, comprueba además el flujo en navegador. Registra hechos y límites, no afirmes verificaciones que no hiciste.
 8. Actualiza docs/SESIONES.md y ANTIGRAVITY.md en cada entrega importante. Documenta decisiones, pendientes y comandos de continuación; no copies conversaciones con secretos.
 9. Usa commits con cambios reales y mensajes descriptivos. No fabriques contribuciones ni actividad.
-10. Antes de cambiar de stack, evalúa la arquitectura vigente: Worker + D1 y UI en web/. Python es el prototipo anterior, no el servidor online. No reescribas solo por preferencia de framework.
+10. Antes de cambiar de stack, evalúa la arquitectura vigente: UI ligera en `web/` y API en `cloud/`, servidas tanto en **Vercel** (`https://teclea-io.vercel.app`, vía `api/teclea.mjs` + `cloud/vercel-entry.mjs` + `cloud/db-adapter.mjs`) como en **Worker + D1** (`worker/index.ts`). Python es el prototipo anterior, no el servidor online. No reescribas solo por preferencia de framework.
