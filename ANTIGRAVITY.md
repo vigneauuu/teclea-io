@@ -54,14 +54,14 @@ El polling del rival es aproximadamente 1 s; envío de pulsaciones agrupadas ~15
 
 ## Siguiente trabajo
 
-0. Vercel ya usa Turso (`teclea-db`) para cuentas permanentes. Verificar persistencia tras inactividad prolongada.
-
+0. Vercel ya usa Turso (`teclea-db`) para cuentas permanentes y silueta de manos vectoriales realistas (`/hands.svg`).
 1. [x] Verificado acceso público y prueba de humo completa (`scripts/smoke-live.mjs`) sobre el sitio alojado.
 2. [x] Añadidas capas `Shift` y `AltGr`, indicador de teclas muertas y fichas orientativas por marca en `web/keyboards.js` y `web/app.js`.
 3. [x] Añadida exportación (JSON) y eliminación de cuenta con borrado en cascada (`/api/account/export`, `/api/account/delete`).
-4. [x] Desplegado en producción en **Vercel** bajo **`https://teclea-io.vercel.app`** (`vercel.json`, `api/teclea.mjs`, `cloud/vercel-entry.mjs`, `cloud/db-adapter.mjs`) y verificado con `node scripts/smoke-live.mjs https://teclea-io.vercel.app` (200 OK, registro, progreso, duelo 1v1 y borrado de cuentas de prueba). Para persistencia permanente cuando la instancia serverless se apague en frío, basta con añadir `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN` en el proyecto `matiu3/teclea`.
-5. Adaptar ejercicios por posición para QWERTZ/AZERTY/Dvorak/Colemak; el curso inicial sigue siendo QWERTY/español.
-6. Completar fotografías propias/licenciadas de modelos físicos y mejorar online con historial de partidas y matchmaking.
+4. [x] Desplegado en producción en **Vercel** bajo **`https://teclea-io.vercel.app`** (`vercel.json`, `api/teclea.mjs`, `cloud/vercel-entry.mjs`, `cloud/db-adapter.mjs`) y verificado con `node scripts/smoke-live.mjs https://teclea-io.vercel.app` (200 OK, registro, progreso, duelo 1v1 y borrado de cuentas de prueba). Base de datos permanente con Turso Cloud integrada.
+5. [x] Superposición de manos vectoriales anatómicas realistas (`web/hands.svg`, `web/app.js`, `web/style.css`) con baja opacidad y animación por tecla para todo el abecedario, números y signos.
+6. Adaptar ejercicios por posición para QWERTZ/AZERTY/Dvorak/Colemak; el curso inicial sigue siendo QWERTY/español.
+7. Completar fotografías propias/licenciadas de modelos físicos y mejorar online con historial de partidas y matchmaking.
 
 ## Contexto del producto
 

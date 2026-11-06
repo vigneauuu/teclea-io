@@ -6,10 +6,12 @@ import js from '../web/app.js?raw';
 import keyboard from '../web/keyboards.js?raw';
 import css from '../web/style.css?raw';
 import favicon from '../web/favicon.svg?raw';
+import handsSvg from '../web/hands.svg?raw';
 import online from '../web/online.js?raw';
 const assets:Record<string,[string,string]>={
  '/':[html,'text/html; charset=utf-8'], '/app.js':[js,'text/javascript; charset=utf-8'],
- '/online.js':[online,'text/javascript; charset=utf-8'], '/keyboards.js':[keyboard,'text/javascript; charset=utf-8'], '/style.css':[css,'text/css; charset=utf-8'], '/favicon.svg':[favicon,'image/svg+xml']
+ '/online.js':[online,'text/javascript; charset=utf-8'], '/keyboards.js':[keyboard,'text/javascript; charset=utf-8'], '/style.css':[css,'text/css; charset=utf-8'], '/favicon.svg':[favicon,'image/svg+xml'],
+ '/hands.svg':[handsSvg,'image/svg+xml']
 };
 const security={
  'X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()',

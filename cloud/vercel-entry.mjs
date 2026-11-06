@@ -16,7 +16,8 @@ const staticMap = {
   '/online.js': ['web/online.js', 'text/javascript; charset=utf-8'],
   '/keyboards.js': ['web/keyboards.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['web/style.css', 'text/css; charset=utf-8'],
-  '/favicon.svg': ['web/favicon.svg', 'image/svg+xml']
+  '/favicon.svg': ['web/favicon.svg', 'image/svg+xml'],
+  '/hands.svg': ['web/hands.svg', 'image/svg+xml']
 };
 
 export async function handleVercelWebRequest(request) {

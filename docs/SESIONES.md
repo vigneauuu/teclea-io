@@ -155,3 +155,23 @@ Rediseñar la experiencia general:
 ### Actualización: Turso activado (19:02)
 - Aceptados los términos por Matías; `vercel integration add tursocloud/database --name teclea-db` creó la base `teclea-db` y conectó `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN` al proyecto `teclea`. `.env.local` (ignorado por Git) contiene esas claves; no subirlo.
 - Redeploy en `https://teclea-io.vercel.app` y prueba en vivo: registro 200, duplicado 409 con mensaje claro, login 200, borrado 200. **Las cuentas en Vercel ahora usan base permanente (Turso).** No se verificó aún que sobrevivan a un reinicio en frío tras horas de inactividad; conviene revisar mañana con una cuenta real.
+
+## 2026-11-06 · Sexto bloque: manos vectoriales realistas de mecanografía y despliegue
+
+- **Reemplazo del overlay de manos:**
+  - Se eliminó el trazado esquemático primitivo anterior (círculos y líneas artificiales).
+  - Se integró el sistema de posturas vectoriales reales de mecanografía al tacto (`web/hands.svg`, derivado de `vkeyboardhand` bajo licencia MIT/código abierto).
+  - Incluye siluetas completas de manos humanas (palmas, dedos, nudillos, uñas y muñecas descansando) con 48 posturas anatómicas individuales:
+    - Estado neutro natural izquierdo (`#hand-neutral-left`) y derecho (`#hand-neutral-right`).
+    - Posturas individuales por tecla para todo el abecedario (`A-Z`), números (`0-9`), signos (`- = [ ] ; ' , . / \`), teclas de control (`Enter`, `Tab`, `Space`, `Shift`, `Alt`).
+  - Trazado adaptado a la estética de Teclea: piel translúcida en tono marfil suave (`#ffffff`, opacidad 0.52), contornos anatómicos en verde pizarra (`#2e4a3b`, trazo 1.5) y guía de movimiento del dedo activo en verde bosque acentuado (`#215436`, trazo 3.5).
+  - Control dinámico instantáneo en `web/app.js`: según el carácter esperado (`resolveExpectedStroke`), se activa la postura exacta de la mano que digita y la mano opuesta mantiene reposo o ejecuta `Shift` cruzado.
+- **Servicio y empaquetado:**
+  - Servido como recurso estático vector `/hands.svg` tanto en Vercel (`cloud/vercel-entry.mjs`) como en Cloudflare Worker (`worker/index.ts`).
+  - Pre-carga asíncrona en el arranque (`fetchHandsSvg()`) para cambio de postura inmediato sin retrasos ni parpadeos.
+- **Verificación:**
+  - Pruebas unitarias de cloud: `npm test` (9/9 pruebas pasando).
+  - Compilación de producción: `npm run build` sin errores.
+  - Despliegue en producción en Vercel: `npx vercel deploy --prod --yes` hacia `https://teclea-io.vercel.app`.
+  - Prueba en vivo: `scripts/smoke-live.mjs` verificado contra producción (200 OK, registro, cookies seguras, progreso y duelos funcionando).
+

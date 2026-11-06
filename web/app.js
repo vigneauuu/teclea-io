@@ -55,76 +55,87 @@ function miniKeyboard(l,shapeOverride){
  const shape=shapeOverride||l.shape;
  return `<div class="mini-keyboard ${shape}" aria-hidden="true">${physicalRows({...l,shape}).slice(1,4).map(row=>`<div>${row.map(c=>`<i class="${c.startsWith('Key')?'':'mini-utility'} ${['KeyF','KeyJ'].includes(c)?'mini-anchor':''}">${esc(c==='ISOEnterTop'?'↵':c==='ShiftLeft'||c==='ShiftRight'?'⇧':c==='Enter'?'↵':c==='CapsLock'?'⇪':c==='Tab'?'⇥':label(c,l))}</i>`).join('')}</div>`).join('')}</div>`;
 }
+let handsSvgDoc=null;
+async function fetchHandsSvg(){
+ if(handsSvgDoc)return handsSvgDoc;
+ try{
+  const res=await fetch('/hands.svg');
+  if(!res.ok)return null;
+  const text=await res.text();
+  const doc=new DOMParser().parseFromString(text,'image/svg+xml');
+  handsSvgDoc=doc.querySelector('#hand-both');
+  return handsSvgDoc;
+ }catch{return null;}
+}
+const CODE_TO_HAND={
+ KeyA:'hand-a',KeyB:'hand-b',KeyC:'hand-c',KeyD:'hand-d',KeyE:'hand-e',
+ KeyF:'hand-f',KeyG:'hand-g',KeyH:'hand-h',KeyI:'hand-i',KeyJ:'hand-j',
+ KeyK:'hand-k',KeyL:'hand-l',KeyM:'hand-m',KeyN:'hand-n',KeyO:'hand-o',
+ KeyP:'hand-p',KeyQ:'hand-q',KeyR:'hand-r',KeyS:'hand-s',KeyT:'hand-t',
+ KeyU:'hand-u',KeyV:'hand-v',KeyW:'hand-w',KeyX:'hand-x',KeyY:'hand-y',
+ KeyZ:'hand-z',
+ Digit1:'hand-1',Digit2:'hand-2',Digit3:'hand-3',Digit4:'hand-4',Digit5:'hand-5',
+ Digit6:'hand-6',Digit7:'hand-7',Digit8:'hand-8',Digit9:'hand-9',Digit0:'hand-0',
+ Minus:'hand-minus',Equal:'hand-equal',Backquote:'hand-tilda',
+ BracketLeft:'hand-left-center-bracket',BracketRight:'hand-right-center-bracket',
+ Backslash:'hand-backslash',IntlBackslash:'hand-backslash',
+ Semicolon:'hand-semicolon',Quote:'hand-single-quote',
+ Comma:'hand-comma',Period:'hand-dot',Slash:'hand-slash',
+ Space:'hand-space',Enter:'hand-enter',Tab:'hand-tab',
+ ShiftLeft:'hand-shift-left',ShiftRight:'hand-shift-right',
+ AltLeft:'hand-alt-left',AltRight:'hand-alt-right'
+};
+const LEFT_HAND_CODES=new Set([
+ 'KeyQ','KeyW','KeyE','KeyR','KeyT','KeyA','KeyS','KeyD','KeyF','KeyG',
+ 'KeyZ','KeyX','KeyC','KeyV','KeyB','Digit1','Digit2','Digit3','Digit4','Digit5',
+ 'Backquote','Tab','CapsLock','ShiftLeft','AltLeft'
+]);
 function handsOverlaySvg(){
- return `<svg id="hands-overlay" class="hands-overlay" viewBox="0 0 900 310" aria-hidden="true">
-  <defs>
-   <filter id="finger-glow" x="-30%" y="-30%" width="160%" height="160%">
-    <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#355b48" flood-opacity="0.38"/>
-   </filter>
-  </defs>
-  <g class="hand-group left-hand">
-   <path class="palm" d="M 155,235 C 145,195 168,162 205,158 L 322,158 C 352,162 368,190 362,235 C 356,278 328,302 260,304 C 192,302 162,278 155,235 Z"/>
-   <g class="overlay-finger" data-finger="0" data-rest-x="166" data-rest-y="142"><line class="tendon" x1="185" y1="185" x2="166" y2="142"/><circle class="tip" cx="166" cy="142" r="14"/></g>
-   <g class="overlay-finger" data-finger="1" data-rest-x="216" data-rest-y="138"><line class="tendon" x1="224" y1="176" x2="216" y2="138"/><circle class="tip" cx="216" cy="138" r="15"/></g>
-   <g class="overlay-finger" data-finger="2" data-rest-x="266" data-rest-y="136"><line class="tendon" x1="266" y1="172" x2="266" y2="136"/><circle class="tip" cx="266" cy="136" r="15"/></g>
-   <g class="overlay-finger" data-finger="3" data-rest-x="316" data-rest-y="138"><line class="tendon" x1="308" y1="176" x2="316" y2="138"/><circle class="tip" cx="316" cy="138" r="15"/></g>
-   <g class="overlay-finger" data-finger="4" data-side="left" data-rest-x="388" data-rest-y="236"><line class="tendon" x1="348" y1="226" x2="388" y2="236"/><circle class="tip" cx="388" cy="236" r="16"/></g>
-  </g>
-  <g class="hand-group right-hand">
-   <path class="palm" d="M 538,235 C 532,190 548,162 578,158 L 695,158 C 732,162 755,195 745,235 C 738,278 708,302 640,304 C 572,302 544,278 538,235 Z"/>
-   <g class="overlay-finger" data-finger="4" data-side="right" data-rest-x="512" data-rest-y="236"><line class="tendon" x1="552" y1="226" x2="512" y2="236"/><circle class="tip" cx="512" cy="236" r="16"/></g>
-   <g class="overlay-finger" data-finger="5" data-rest-x="568" data-rest-y="138"><line class="tendon" x1="582" y1="176" x2="568" y2="138"/><circle class="tip" cx="568" cy="138" r="15"/></g>
-   <g class="overlay-finger" data-finger="6" data-rest-x="618" data-rest-y="136"><line class="tendon" x1="624" y1="172" x2="618" y2="136"/><circle class="tip" cx="618" cy="136" r="15"/></g>
-   <g class="overlay-finger" data-finger="7" data-rest-x="668" data-rest-y="138"><line class="tendon" x1="666" y1="176" x2="668" y2="138"/><circle class="tip" cx="668" cy="138" r="15"/></g>
-   <g class="overlay-finger" data-finger="8" data-rest-x="718" data-rest-y="142"><line class="tendon" x1="705" y1="185" x2="718" y2="142"/><circle class="tip" cx="718" cy="142" r="14"/></g>
-  </g>
- </svg>`;
+ return '<div id="hands-wrapper" class="hands-overlay" aria-hidden="true"></div>';
 }
 function keyboard(showLayer=activeLayer,withOverlay=false){
  return `<div class="keyboard-scroll"><div class="keyboard-stage"><div class="keyboard ${geometry()}" aria-label="Teclado visual: ${esc(layout().name)} (${showLayer})">${physicalRows({...layout(),shape:geometry()}).map(row=>`<div class="key-row">${row.map(c=>{const txt=c==='ISOEnterTop'?'↵':label(c,layout(),prefs.custom,showLayer);const dead=isDeadKey(c,layout());return `<div aria-hidden="true" data-code="${c==='ISOEnterTop'?'Enter':c}" class="key finger-${finger(c)} ${c==='Space'?'space':''} ${!c.startsWith('Key')&&!c.startsWith('Digit')?'utility':''} ${c==='ISOEnterTop'?'iso-enter-top':''} ${['KeyF','KeyJ'].includes(c)?'anchor':''} ${dead?'dead-key':''}" title="${dead?'Tecla muerta (acento/diacrítico)':''}">${esc(txt)}</div>`;}).join('')}</div>`).join('')}</div>${withOverlay?handsOverlaySvg():''}</div></div>`;
 }
 function updateHandsOverlay(stroke){
- const svg=$('#hands-overlay');
- const board=document.querySelector('.keyboard-stage .keyboard');
- if(!svg||!board)return;
- const boardRect=board.getBoundingClientRect();
- if(!boardRect.width||!boardRect.height)return;
- const scaleX=900/boardRect.width,scaleY=310/boardRect.height;
- const homeCodes={0:'KeyA',1:'KeyS',2:'KeyD',3:'KeyF',5:'KeyJ',6:'KeyK',7:'KeyL',8:'Semicolon'};
- svg.querySelectorAll('.overlay-finger').forEach(g=>{
-  const f=Number(g.dataset.finger);
-  let cx=Number(g.dataset.restX),cy=Number(g.dataset.restY);
-  const homeCode=homeCodes[f];
-  if(homeCode){
-   const homeEl=board.querySelector(`[data-code="${homeCode}"]`);
-   if(homeEl){const r=homeEl.getBoundingClientRect();cx=(r.left+r.width/2-boardRect.left)*scaleX;cy=(r.top+r.height/2-boardRect.top)*scaleY;}
-  }else if(f===4){
-   const spaceEl=board.querySelector('[data-code="Space"]');
-   if(spaceEl){const r=spaceEl.getBoundingClientRect();cx=(r.left+r.width*(g.dataset.side==='left'?0.38:0.62)-boardRect.left)*scaleX;cy=(r.top+r.height/2-boardRect.top)*scaleY;}
+ const container=document.getElementById('hands-wrapper');
+ if(!container)return;
+ let svg=container.querySelector('#hand-both');
+ if(!svg){
+  if(!handsSvgDoc){
+   fetchHandsSvg().then(()=>updateHandsOverlay(stroke));
+   return;
   }
-  g.classList.remove('active-finger','mod-finger');
-  let tx=cx,ty=cy;
-  if(stroke&&stroke.fingerIndex===f&&stroke.code){
-   const targetEl=board.querySelector(`[data-code="${stroke.code}"]`);
-   if(targetEl){
-    const r=targetEl.getBoundingClientRect();
-    tx=(r.left+r.width/2-boardRect.left)*scaleX;
-    ty=(r.top+r.height/2-boardRect.top)*scaleY;
-    g.classList.add('active-finger');
-   }
-  }else if(stroke&&stroke.modFingerIndex===f&&stroke.shiftKey){
-   const modEl=board.querySelector(`[data-code="${stroke.shiftKey}"]`);
-   if(modEl){
-    const r=modEl.getBoundingClientRect();
-    tx=(r.left+r.width/2-boardRect.left)*scaleX;
-    ty=(r.top+r.height/2-boardRect.top)*scaleY;
-    g.classList.add('mod-finger');
+  container.innerHTML='';
+  svg=handsSvgDoc.cloneNode(true);
+  container.appendChild(svg);
+ }
+ let leftPose='hand-neutral-left';
+ let rightPose='hand-neutral-right';
+ if(stroke&&stroke.code){
+  const code=stroke.code==='ISOEnterTop'?'Enter':stroke.code;
+  const handId=CODE_TO_HAND[code];
+  if(handId){
+   if(code==='Space'){
+    rightPose='hand-space';
+    leftPose='hand-neutral-left';
+   }else if(LEFT_HAND_CODES.has(code)){
+    leftPose=handId;
+    rightPose=stroke.shiftKey?'hand-shift-right':'hand-neutral-right';
+   }else{
+    rightPose=handId;
+    leftPose=stroke.shiftKey?'hand-shift-left':'hand-neutral-left';
    }
   }
-  const line=g.querySelector('.tendon'),tip=g.querySelector('.tip');
-  if(line){line.setAttribute('x2',tx.toFixed(1));line.setAttribute('y2',ty.toFixed(1));}
-  if(tip){tip.setAttribute('cx',tx.toFixed(1));tip.setAttribute('cy',ty.toFixed(1));}
- });
+ }
+ const groups=svg.querySelectorAll('g[id^="hand-"], g[id="shift-alt-right"]');
+ for(let i=0;i<groups.length;i++){
+  const g=groups[i];
+  if(g.id===leftPose||g.id===rightPose){
+   g.style.display='inline';
+  }else{
+   g.style.display='none';
+  }
+ }
 }
 const popularPresets=[
  {id:'latam-iso',layout:'latam',geometry:'iso',title:'Español Latinoamericano · ISO (Notebook estándar)',subtitle:'Con tecla Ñ, @ en la Q, tilde junto a P y Enter alto de 2 filas (ASUS VivoBook, Lenovo, HP, Acer en Latam)'},
@@ -397,5 +408,5 @@ document.addEventListener('keydown',async e=>{
 document.addEventListener('keyup',e=>document.querySelectorAll(`[data-code="${e.code}"]`).forEach(x=>x.classList.remove('pressed')));
 window.addEventListener('blur',()=>document.querySelectorAll('.pressed').forEach(x=>x.classList.remove('pressed')));
 window.addEventListener('resize',()=>{if(view==='learn'&&!finished){const nextChar=lessons[selected]?.text[position];updateHandsOverlay(resolveExpectedStroke(nextChar,layout(),prefs.custom,composingDead));}});
-async function boot(){try{[lessons]=[(await api('lessons')).lessons];await refresh();selected=Math.min(completed(),lessons.length-1);view='home';render();}catch(err){$('#app').innerHTML=`<div class="boot-error"><h1>No pudimos abrir Teclea.io.</h1><p>${esc(err.message)}</p><p>Comprueba tu conexión y recarga la página.</p></div>`;}}
+async function boot(){fetchHandsSvg();try{[lessons]=[(await api('lessons')).lessons];await refresh();selected=Math.min(completed(),lessons.length-1);view='home';render();}catch(err){$('#app').innerHTML=`<div class="boot-error"><h1>No pudimos abrir Teclea.io.</h1><p>${esc(err.message)}</p><p>Comprueba tu conexión y recarga la página.</p></div>`;}}
 boot();
