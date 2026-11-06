@@ -142,3 +142,12 @@ Rediseñar la experiencia general:
   - Calcula en cada carácter la tecla objetivo (y el `Shift` de la mano contraria si es mayúscula/símbolo, o la tecla muerta `´` antes de la vocal acentuada) y estira dinámicamente el dedo activo desde su tecla base hasta el centro exacto de la tecla que hay que pulsar.
 - **Flujo sin mouse:** el área de escritura toma foco automáticamente al abrir la clase o al presionar cualquier tecla; `Tab` reinicia la clase; al completar la lección, basta con presionar **`Enter ↵`** para pasar a la siguiente clase.
 - **Verificación y publicación:** `npm test` (9/9 pasando con las 18 lecciones), `npm run build`, despliegue en producción a **`https://teclea-io.vercel.app`** y prueba en vivo `node scripts/smoke-live.mjs https://teclea-io.vercel.app` aprobada.
+
+## 2026-11-06 · Quinto bloque: corrección de duplicados, interfaz sin barra lateral y estado de la base en Vercel
+
+- **Duplicados de usuario:** el registro con un nombre existente (sin importar mayúsculas) responde 409 con `El usuario "<nombre>" ya existe. Inicia sesión o elige otro nombre.` Verificado en vivo contra `https://teclea-io.vercel.app` (200 la primera vez, 409 la segunda; cuenta de prueba borrada después).
+- **Interfaz:** eliminada la barra lateral. Tras iniciar sesión solo hay dos mitades de pantalla (Mecanografía / Jugar). «Elige tu teclado» aparece al entrar a Mecanografía la primera vez; dentro hay una franja superior mínima (Mecanografía, Jugar, Teclado, progreso, Salir) y un selector de clase.
+- **Intento fallido y revertido:** hacer que Vercel hiciera de proxy hacia el Worker `*.chatgpt.site` falló (Cloudflare devuelve 403 «DNS points to prohibited IP» a peticiones desde Vercel). Se eliminó ese código; Vercel vuelve a usar `cloud/db-adapter.mjs` directamente.
+- **LÍMITE IMPORTANTE:** sin `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`, Vercel guarda las cuentas en `/tmp` (SQLite), que **se borra cuando la función serverless se reinicia**. Cuentas y progreso NO son permanentes todavía.
+- **Pendiente para persistencia:** aceptar los términos de Turso en el navegador (`https://vercel.com/matiu3/~/integrations/accept-terms/tursocloud?source=cli`) y luego correr `vercel integration add tursocloud/database --name teclea-db` en la carpeta del proyecto; después `vercel deploy --prod --yes`. El adaptador crea las tablas solo.
+- GitHub: los commits están locales; la terminal no tiene credenciales para `git push`.

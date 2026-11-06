@@ -72,13 +72,14 @@ export async function handleApi(request,db,clock=Date.now){
   if(path==='/api/register'||path==='/api/login'){
    const clientIp=request.headers.get('CF-Connecting-IP')||request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()||'local';
    await limited(db,'auth:'+digest(clientIp),now,12);
-   const name=typeof body.username==='string'?body.username.trim().toLowerCase():'';
+   const rawName=typeof body.username==='string'?body.username.trim():'';
+   const name=rawName.toLowerCase();
    if(!/^[a-z0-9_]{3,24}$/.test(name)||typeof body.password!=='string'||body.password.length<10||body.password.length>128)fail(400,'Usuario: 3–24 letras, números o _. Contraseña: 10–128 caracteres.');
    const user=await first(db,'SELECT * FROM tc_users WHERE username=?',name);let uid;
    if(path==='/api/register'){
-    if(user)fail(409,'Ese nombre ya está ocupado. Elige otro.');
+    if(user)fail(409,`El usuario "${rawName}" ya existe. Inicia sesión o elige otro nombre.`);
     const password=await hashPassword(body.password);uid=crypto.randomUUID();
-    try{await run(db,'INSERT INTO tc_users(id,username,password,created) VALUES(?,?,?,?)',uid,name,password,now);}catch(e){if(String(e).includes('UNIQUE'))fail(409,'Ese nombre ya está ocupado.');throw e;}
+    try{await run(db,'INSERT INTO tc_users(id,username,password,created) VALUES(?,?,?,?)',uid,name,password,now);}catch(e){if(String(e).includes('UNIQUE'))fail(409,`El usuario "${rawName}" ya existe. Inicia sesión o elige otro nombre.`);throw e;}
    }else{
     // Same KDF workload for nonexistent accounts.
     const encoded=user?.password||'scrypt-v1$00000000000000000000000000000000$'+'00'.repeat(64);
@@ -112,6 +113,10 @@ export async function handleApi(request,db,clock=Date.now){
    if(body.custom!==undefined){
     if(!body.custom||Array.isArray(body.custom)||typeof body.custom!=='object'||Object.keys(body.custom).length>150)fail(400,'Personalización inválida.');
     if(Object.entries(body.custom).some(([k,v])=>k.length>40||typeof v!=='string'||v.length>8))fail(400,'Símbolo inválido.');value.custom=body.custom;
+   }
+   if(body.progressMap!==undefined){
+    if(!body.progressMap||Array.isArray(body.progressMap)||typeof body.progressMap!=='object'||Object.keys(body.progressMap).length>30)fail(400,'Progreso inválido.');
+    value.progressMap=body.progressMap;
    }
    await run(db,'INSERT INTO tc_preferences(uid,payload) VALUES(?,?) ON CONFLICT(uid) DO UPDATE SET payload=excluded.payload',s.uid,JSON.stringify(value));return json({ok:true});
   }
