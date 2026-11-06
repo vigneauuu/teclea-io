@@ -29,5 +29,31 @@ export function label(code,layout,custom={},layer='base') {
 }
 export function isDeadKey(code,layout){return !!layout.dead?.includes(code);}
 export function finger(code){if(/Key[QAZ]/.test(code)||['Backquote','Digit1','Tab','CapsLock','ShiftLeft','IntlBackslash'].includes(code))return 0;if(/Key[WSX]/.test(code)||code==='Digit2')return 1;if(/Key[EDC]/.test(code)||code==='Digit3')return 2;if(/Key[RFVTGB]/.test(code)||['Digit4','Digit5'].includes(code))return 3;if(code==='Space')return 4;if(/Key[YHNUJM]/.test(code)||['Digit6','Digit7'].includes(code))return 5;if(/Key[IK]/.test(code)||['Digit8','Comma'].includes(code))return 6;if(/Key[OL]/.test(code)||['Digit9','Period'].includes(code))return 7;return 8;}
-
+export const fingerNames=['Meñique izquierdo','Anular izquierdo','Medio izquierdo','Índice izquierdo','Pulgar (Espacio)','Índice derecho','Medio derecho','Anular derecho','Meñique derecho'];
+const acuteMap={a:'á',e:'é',i:'í',o:'ó',u:'ú',A:'Á',E:'É',I:'Í',O:'Ó',U:'Ú'};
+const acuteReverse=Object.fromEntries(Object.entries(acuteMap).map(([v,acc])=>[acc,v]));
+export function resolveExpectedStroke(char,layout,custom={},composing=false){
+ if(!char)return {code:null,shift:false,altgr:false,dead:false,fingerIndex:null};
+ if(char===' ')return {code:'Space',shift:false,altgr:false,dead:false,fingerIndex:4};
+ if(acuteReverse[char]){
+  const deadCode=layout.dead?.[0]||(layout.id==='es'?'Quote':'BracketLeft');
+  if(!composing){
+   return {code:deadCode,shift:false,altgr:false,dead:true,nextVowel:acuteReverse[char],fingerIndex:finger(deadCode)};
+  }
+  char=acuteReverse[char];
+ }
+ const flat=codes.flat();
+ const baseCode=flat.find(c=>label(c,layout,custom,'base')===char||(c.startsWith('Digit')&&c.slice(5)===char));
+ if(baseCode)return {code:baseCode,shift:false,altgr:false,dead:false,fingerIndex:finger(baseCode)};
+ const shiftCode=flat.find(c=>label(c,layout,custom,'shift')===char);
+ if(shiftCode){
+  const f=finger(shiftCode);
+  const shiftKey=f<=3?'ShiftRight':'ShiftLeft';
+  return {code:shiftCode,shift:true,shiftKey,altgr:false,dead:false,fingerIndex:f,modFingerIndex:finger(shiftKey)};
+ }
+ const altCode=flat.find(c=>label(c,layout,custom,'altgr')===char);
+ if(altCode)return {code:altCode,shift:false,altgr:true,shiftKey:'AltRight',dead:false,fingerIndex:finger(altCode),modFingerIndex:8};
+ const fallback=flat.find(c=>label(c,layout,custom,'base')?.toLowerCase()===char.toLowerCase());
+ return {code:fallback||null,shift:char!==char.toLowerCase(),shiftKey:fallback&&finger(fallback)<=3?'ShiftRight':'ShiftLeft',altgr:false,dead:false,fingerIndex:fallback?finger(fallback):null};
+}
 export function physicalRows(l){return codes.map((row,i)=>{let r=[...row];if(l.shape==='iso'){if(i===1)r=r.map(c=>c==='Backslash'?'ISOEnterTop':c);if(i===2)r.splice(r.length-1,0,'Backslash');}else r=r.filter(c=>c!=='IntlBackslash');return r;});}

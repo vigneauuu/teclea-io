@@ -42,13 +42,14 @@ test('all solo levels unlock in order and remain isolated across accounts',async
  const attempt=i=>({lesson:i,total:lessons[i].text.length,errors:0,duration:30});
  assert.equal((await a.req('attempt',attempt(1))).status,403);
  for(let i=0;i<lessons.length;i++)assert.equal((await a.req('attempt',attempt(i))).status,200);
- await a.req('preferences',{layout:'es',geometry:'ansi',tutorialDone:true,custom:{Semicolon:'ñ'}});
- assert.equal((await a.req('session')).data.progress.length,10);assert.equal((await b.req('session')).data.progress.length,0);
+ await a.req('preferences',{layout:'es',geometry:'ansi',tutorialDone:true,keyboardChosen:true,custom:{Semicolon:'ñ'}});
+ assert.equal((await a.req('session')).data.progress.length,lessons.length);assert.equal((await b.req('session')).data.progress.length,0);
  assert.deepEqual((await b.req('session')).data.preferences,{});
  await a.req('logout',{});await a.req('login',{username:'alice',password:'Testing-a-long-password'});
  assert.equal((await a.req('session')).data.preferences.tutorialDone,true);
+ assert.equal((await a.req('session')).data.preferences.keyboardChosen,true);
  const exported=await a.req('account/export',{});
- assert.equal(exported.status,200);assert.equal(exported.data.account.username,'alice');assert.equal(exported.data.attempts.length,10);
+ assert.equal(exported.status,200);assert.equal(exported.data.account.username,'alice');assert.equal(exported.data.attempts.length,lessons.length);
  assert.equal((await a.req('account/delete',{confirm:'wrong'})).status,400);
  assert.equal((await a.req('account/delete',{confirm:'alice'})).status,200);
  assert.equal((await a.req('session')).data.user,null);

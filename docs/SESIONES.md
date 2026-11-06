@@ -113,3 +113,32 @@ Terminar lo que quedó pendiente tras cortarse por límite de uso, evitar el enl
    - Creado y desplegado el proyecto `matiu3/teclea` con `.vercelignore` y `includeFiles: "{web,drizzle,cloud}/**"`.
    - Asignado el dominio público **`https://teclea-io.vercel.app`** al proyecto (`vercel domains add teclea-io.vercel.app teclea`).
    - Ejecutada y aprobada `node scripts/smoke-live.mjs https://teclea-io.vercel.app`: página anónima `200 OK`, registro de dos cuentas, cookies `HttpOnly; Secure`, guardado de tutorial y lección 1 de Solo, aislamiento de cuentas, duelo 1v1 con ganador compartido y borrado automático de las cuentas de prueba al finalizar.
+
+## 2026-11-06 · Cuarto bloque: Rediseño de flujo (Elige tu teclado → Mecanografía / Jugar), manos translúcidas superpuestas y curso completo de 18 clases
+
+### Solicitud
+
+Rediseñar la experiencia general:
+1. Pantalla de inicio de sesión más grande.
+2. Al entrar, ir directo a **Elige tu teclado** con opciones gráficas claras donde sí o sí esté el teclado del usuario.
+3. Pantalla principal con dos modos directos: **Mecanografía** y **Jugar**.
+4. En **Mecanografía**, un curso completo de principio a fin (hasta escribir párrafos grandes con tildes, comas, puntos, mayúsculas y números), con **manos semitransparentes superpuestas encima del teclado** que muevan gráficamente el dedo correspondiente a cada tecla, y manejo 100 % por teclado sin necesidad de usar el mouse para enfocar el cuadro de texto ni buscar el botón de continuar (avanzar con **Enter ↵**).
+
+### Implementación y despliegue
+
+- **Login ampliado (`web/app.js`, `web/style.css`):** tipografía, inputs y botones más grandes (`btn-xl`) con autofoco inicial.
+- **Paso inicial obligatorio «Elige tu teclado» (`prefs.keyboardChosen`):** muestra 4 tarjetas gráficas grandes con mini-teclado ISO/ANSI y anclas F/J (`Español Latam ISO`, `Español Latam ANSI`, `Español España ISO`, `Inglés US ANSI`), además del desplegable por marca (`ASUS`, `Lenovo`, `HP`, `Apple`, etc.), selector de capas (`Base`, `Shift`, `AltGr`) y calibración tecla a tecla. Se confirma con `Enter ↵` o con el botón principal.
+- **Dos modos principales (`homePage`):** tarjetas grandes para **Mecanografía** (curso completo de 18 clases) y **Jugar** (duelos 1v1).
+- **Curso completo de 18 clases en 7 unidades (`cloud/lessons.json`):**
+  - Unidad 1 (Clases 1–4): Fila guía (`F J`, `D K S L`, `A Ñ G H` y palabras reales).
+  - Unidad 2 (Clases 5–7): Fila superior (`R U T Y`, `E I W O`, `Q P`).
+  - Unidad 3 (Clases 8–9): Fila inferior (`V B N M`, `C X Z`).
+  - Unidad 4 (Clases 10–11): Mayúsculas con Shift cruzado y signos de puntuación (`, . ;`).
+  - Unidad 5 (Clases 12–13): Tildes y acentos del español (`á é í ó ú`) guiando primero la tecla muerta (`´`) y luego la vocal, más `¿? ¡!`.
+  - Unidad 6 (Clases 14–15): Números `0–9`, fechas, paréntesis y porcentajes.
+  - Unidad 7 (Clases 16–18): Párrafos grandes completos integrando letras, tildes, signos, mayúsculas y cifras.
+- **Manos translúcidas superpuestas (`handsOverlaySvg`, `updateHandsOverlay`, `resolveExpectedStroke`):**
+  - Silueta SVG con opacidad suave posicionada directamente encima del teclado (`.keyboard-stage`).
+  - Calcula en cada carácter la tecla objetivo (y el `Shift` de la mano contraria si es mayúscula/símbolo, o la tecla muerta `´` antes de la vocal acentuada) y estira dinámicamente el dedo activo desde su tecla base hasta el centro exacto de la tecla que hay que pulsar.
+- **Flujo sin mouse:** el área de escritura toma foco automáticamente al abrir la clase o al presionar cualquier tecla; `Tab` reinicia la clase; al completar la lección, basta con presionar **`Enter ↵`** para pasar a la siguiente clase.
+- **Verificación y publicación:** `npm test` (9/9 pasando con las 18 lecciones), `npm run build`, despliegue en producción a **`https://teclea-io.vercel.app`** y prueba en vivo `node scripts/smoke-live.mjs https://teclea-io.vercel.app` aprobada.

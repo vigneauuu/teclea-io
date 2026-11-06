@@ -107,7 +107,7 @@ export async function handleApi(request,db,clock=Date.now){
    const value={};
    if(body.layout!==undefined){if(typeof body.layout!=='string'||body.layout.length>40)fail(400,'Mapa inválido.');value.layout=body.layout;}
    if(body.geometry!==undefined){if(!['ansi','iso'].includes(body.geometry))fail(400,'Geometría inválida.');value.geometry=body.geometry;}
-   for(const key of ['sound','tutorialDone'])if(body[key]!==undefined){if(typeof body[key]!=='boolean')fail(400,'Preferencia inválida.');value[key]=body[key];}
+   for(const key of ['sound','tutorialDone','keyboardChosen'])if(body[key]!==undefined){if(typeof body[key]!=='boolean')fail(400,'Preferencia inválida.');value[key]=body[key];}
    if(body.tutorialStep!==undefined){if(!Number.isInteger(body.tutorialStep)||body.tutorialStep<0||body.tutorialStep>3)fail(400,'Paso inválido.');value.tutorialStep=body.tutorialStep;}
    if(body.custom!==undefined){
     if(!body.custom||Array.isArray(body.custom)||typeof body.custom!=='object'||Object.keys(body.custom).length>150)fail(400,'Personalización inválida.');

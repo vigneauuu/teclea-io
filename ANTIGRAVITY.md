@@ -13,9 +13,12 @@ El servicio puede ser público; **el código de GitHub sigue privado**. La instr
 - Sitio principal (Vercel): **`https://teclea-io.vercel.app`** (proyecto `matiu3/teclea`, también accesible en `https://teclea-tau.vercel.app`).
 - Sitio secundario (Worker D1): `https://teclea.beigebadge5.chatgpt.site` (ver estado definitivo en docs/SESIONES.md).
 - Sites ID: copiar literalmente de `.openai/hosting.json`; ya está registrado. **No crear otro sitio.**
-- Registro como primera pantalla; no hay acceso de visitante a los modos.
-- Tutorial de cuatro pasos con elección/calibración del teclado, postura/manos y práctica inicial; estado guardado por cuenta.
-- Solo: diez niveles del prototipo, precisión y desbloqueo persistentes.
+- Registro/login más grande como primera pantalla; foco automático en el campo de usuario.
+- Al iniciar sesión por primera vez, entra directo a **Elige tu teclado** (`keyboardChosen`), con tarjetas gráficas grandes (Español Latam ISO, Español Latam ANSI, Español España ISO, Inglés US ANSI + buscador por marca/modelo y calibración por capa) y botón/atajo **Enter ↵** para confirmar.
+- Una vez elegido el teclado, la pantalla principal presenta dos grandes modos: **Mecanografía** y **Jugar** (duelos 1v1).
+- **Mecanografía:** curso completo de principio a fin con **18 clases progresivas en 7 unidades** (1: Fila guía `F J D K S L A Ñ G H`; 2: Fila superior `QWERTY`; 3: Fila inferior `ZXCVBNM`; 4: Mayúsculas con Shift cruzado y puntuación; 5: Tildes/acentos `á é í ó ú` y `¿? ¡!`; 6: Números `0-9` y símbolos; 7: Párrafos largos completos).
+- **Manos translúcidas superpuestas sobre el teclado (`#hands-overlay`):** silueta SVG semitransparente encima del teclado que mantiene ambos índices anclados en F y J y estira dinámicamente el dedo exacto (y el dedo del `Shift` contrario cuando toca mayúscula o signo, o primero la tecla muerta `´` y luego la vocal cuando lleva tilde) hacia la coordenada real de la tecla que toca apretar.
+- **Cero mouse en práctica:** foco automático al abrir la clase o al pulsar cualquier tecla; `Tab` reinicia la clase al instante; al terminar la clase basta con pulsar **`Enter ↵`** para pasar a la siguiente (o repetir si no alcanzó la precisión meta).
 - Online: salas privadas por código/enlace, máximo dos personas, ambos listos, cuenta atrás de 3 s, validación de caracteres/orden en servidor, reintentos idempotentes, ganador compartido, abandono y límite de 120 s. Sin bots, ranking ni matchmaking.
 - Cuentas y estado en D1 alojada; la laptop no sirve tráfico público.
 - Catálogo inicial de nueve mapas orientativos; NO cubre todos los notebooks ni combinaciones de teclas.
