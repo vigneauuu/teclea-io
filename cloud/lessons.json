@@ -1,0 +1,72 @@
+[
+  {
+    "id": 0,
+    "title": "Anclas del teclado",
+    "instruction": "Coloca los índices sobre F y J. Nota las marcas de relieve. Mantén las muñecas relajadas.",
+    "text": "fj fj jf fj jj ff fj jf fj fj",
+    "target": 85
+  },
+  {
+    "id": 1,
+    "title": "Fila de descanso",
+    "instruction": "Los dedos descansan sobre A S D F y J K L. Cada dedo vuelve a su punto de partida.",
+    "text": "asdf jkl asdf jkl fad lad sal falda sala",
+    "target": 88
+  },
+  {
+    "id": 2,
+    "title": "Ritmo y espacio",
+    "instruction": "Pulsa la barra espaciadora con un pulgar. Prioriza la precisión antes que la velocidad.",
+    "text": "la sala da alas a la falda la sala da alas",
+    "target": 90
+  },
+  {
+    "id": 3,
+    "title": "Fila superior",
+    "instruction": "Sube un dedo a la vez y vuelve a la fila de descanso.",
+    "text": "quiero que tu equipo pueda escribir y practicar",
+    "target": 90
+  },
+  {
+    "id": 4,
+    "title": "Fila inferior",
+    "instruction": "Mueve los dedos sin desplazar toda la mano. Evita mirar el teclado.",
+    "text": "cada vez comienzo con calma y avanzo muy bien",
+    "target": 90
+  },
+  {
+    "id": 5,
+    "title": "Mayúsculas",
+    "instruction": "Utiliza Shift con la mano contraria a la letra que vas a escribir.",
+    "text": "Mi teclado. Mi ritmo. Una nueva forma de aprender.",
+    "target": 92
+  },
+  {
+    "id": 6,
+    "title": "Números",
+    "instruction": "Busca los números sin tensar las manos. Esta prueba mezcla letras y cifras.",
+    "text": "Tengo 2 manos, 10 dedos y 15 minutos para practicar.",
+    "target": 92
+  },
+  {
+    "id": 7,
+    "title": "Puntuación",
+    "instruction": "Presta atención a los espacios y las comas. Respira y conserva un ritmo cómodo.",
+    "text": "Escribir bien es practicar, corregir y volver a intentar.",
+    "target": 93
+  },
+  {
+    "id": 8,
+    "title": "Palabras completas",
+    "instruction": "Lee una palabra por delante de tus dedos y evita correr.",
+    "text": "Aprender algo nuevo requiere paciencia. Cada intento cuenta.",
+    "target": 94
+  },
+  {
+    "id": 9,
+    "title": "Prueba de autonomía",
+    "instruction": "Mantén la postura, mira la pantalla y encuentra un ritmo que puedas sostener.",
+    "text": "Hoy escribo con confianza. Mis manos conocen el camino y cada palabra llega con mayor claridad.",
+    "target": 95
+  }
+]

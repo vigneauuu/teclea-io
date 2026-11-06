@@ -1,56 +1,62 @@
-# Continúa desde aquí
+# Continúa Teclea.io desde aquí
 
-## Petición y dirección
+## Dirección vigente
 
-Matías quiere crear un proyecto propio de mecanografía: postura y manos, niveles fáciles a difíciles, sonido agradable, teclado que se ilumina al pulsarlo y cuentas con usuario único/contraseña que recuerdan niveles. La diferencia central será un **catálogo visual de teclados**: empezar por tres habituales y, si no coinciden, elegir notebook por marca/modelo con imágenes, sin exigir conocer el número exacto del modelo. El objetivo final es mucha cobertura real y ordenada, no una lista de compatibilidades inventadas.
+Matías pidió un tutor de mecanografía atractivo e interactivo, con niveles y catálogo visual de teclados por notebook/modelo. El nombre inicial era Teclario. En el segundo bloque cambió el nombre a **Teclea.io** y pidió que cualquier persona pueda entrar mediante un enlace público, registrarse con usuario único/contraseña y elegir tres modos: **Tutorial, Solo y Online 1v1**.
 
-El proyecto debe continuar documentándose en **GitHub privado**. El usuario pidió expresamente que la carpeta incluya contexto suficiente para que Antigravity pueda continuar sin este chat. No publicar todavía.
+El servicio puede ser público; **el código de GitHub sigue privado**. La instrucción inicial de «no desplegar todavía» quedó sustituida por la autorización explícita de este segundo bloque. No comprar un dominio ni contratar planes de pago sin precio y autorización concretos.
 
-## Estado al entregar
+## Estado actual
 
-- Primera versión local funcional: Python estándar, SQLite, JS en módulos, CSS. Sin dependencias instaladas.
-- Registro/login/logout, 10 lecciones con desbloqueo por precisión, resultados por cuenta, teclado visual, sonidos, ajustes de distribución y calibración de símbolos base.
-- 9 mapas iniciales orientativos y dos esquemas de geometría seleccionables por separado del idioma. Referencia de familia ASUS, no base completa de modelos verificados.
-- UI en español, diseño crema/verde/lima. No es aún una plataforma de producción ni un catálogo universal.
-- Base SQLite en data/teclario.sqlite3; ignorada por Git. No copiar a GitHub. Las cuentas son locales y necesitan este servidor y esta base para recuperarse.
-- Carpeta original: `/home/matias/Proyectos/teclario`.
-- Repositorio previsto/creado: `https://github.com/vigneauuu/teclario`, privado. Ver estado de sincronización al final de docs/SESIONES.md.
+- Carpeta: `/home/matias/Proyectos/teclario` (se conserva ruta/historial).
+- GitHub privado: `https://github.com/vigneauuu/teclario`.
+- Sitio: `https://teclea.beigebadge5.chatgpt.site` (ver estado definitivo en docs/SESIONES.md).
+- Sites ID: copiar literalmente de `.openai/hosting.json`; ya está registrado. **No crear otro sitio.**
+- Registro como primera pantalla; no hay acceso de visitante a los modos.
+- Tutorial de cuatro pasos con elección/calibración del teclado, postura/manos y práctica inicial; estado guardado por cuenta.
+- Solo: diez niveles del prototipo, precisión y desbloqueo persistentes.
+- Online: salas privadas por código/enlace, máximo dos personas, ambos listos, cuenta atrás de 3 s, validación de caracteres/orden en servidor, reintentos idempotentes, ganador compartido, abandono y límite de 120 s. Sin bots, ranking ni matchmaking.
+- Cuentas y estado en D1 alojada; la laptop no sirve tráfico público.
+- Catálogo inicial de nueve mapas orientativos; NO cubre todos los notebooks ni combinaciones de teclas.
 
-## Arranque y pruebas
+## Arquitectura y ejecución
+
+Se añadió un Worker Cloudflare con D1 por el requisito de alojamiento público persistente. El build conserva la integración de Sites/Vinext. `web/` sigue siendo la UI ligera y `worker/index.ts` la sirve junto con la API; `cloud/` contiene reglas y autenticación. `db/schema.ts` genera migraciones Drizzle.
+
+Node 22.13+; probado con 24.22.2. En el equipo original Node está instalado sin modificar PATH global en `/home/matias/.local/share/teclea-runtime/node-v24.22.2-linux-x64/bin`. Añadirlo al PATH de la terminal o usar iniciar.sh. No instalar otro Node global por defecto.
 
 ```sh
-cd /ruta/a/teclario
-python3 --version
-python3 -m unittest discover -s tests -v
-python3 server.py
+npm ci
+npm test
+npm run build
+npm start -- --port 8766
 ```
 
-Abre http://127.0.0.1:8765. Si está ocupado usa `--port 8766`; no mates procesos ajenos. El servidor no tiene recarga automática: reinícialo al cambiar Python; recarga el navegador al cambiar JS/CSS. No hace falta instalar npm ni pip.
+Una instalación nueva necesita aplicar las migraciones locales una vez; ver README. Las bases local/alojada/Python son independientes. No copiar datos de usuarios entre ellas sin una decisión y migración explícitas. `server.py` es legado y no implementa duelos; no usarlo como punto de entrada de la versión actual.
 
-## Lee estos archivos
+## Publicación
 
-1. `docs/PRODUCTO.md`: intención y aceptación.
-2. `docs/CATALOGO.md`: cobertura exacta, separación de conceptos y esquema futuro.
-3. `docs/ROADMAP.md`: pendientes priorizados.
-4. `docs/DECISIONES.md`, `docs/API.md`, `docs/SEGURIDAD.md`: arquitectura y contratos.
-5. `docs/PRUEBAS.md`, `docs/SESIONES.md`: lo realmente comprobado.
+Leer la habilidad Sites disponible en el entorno y docs/DESPLIEGUE.md. Usar el project_id existente, credenciales de fuente cortas mediante stdin y el flujo de empaquetado/deploy. No escribir tokens en archivos ni pasarlos por argumentos de shell. La fuente de Sites y GitHub deben conservar árboles coherentes. El conector GitHub está autorizado; la terminal original no tiene credenciales GitHub.
 
-## Primer siguiente bloque recomendado
+El sitio tiene audiencia pública por petición expresa. Mantener esa audiencia. El login propio usuario/contraseña es también petición expresa; no sustituirlo por una cuenta obligatoria de ChatGPT. La fuente y las bases nunca se hacen públicas por exponer la interfaz.
 
-**Hacer verificable el catálogo antes de ampliarlo masivamente.** Extraer mapas a datos versionados con fuente, fecha, estado y variantes regionales. Añadir una ficha de modelo con imágenes propias/licenciadas y enlazar varios mapas posibles. El primer caso debe ser ASUS VivoBook X415DA/M415DA. Permitir explícitamente «no sé el modelo» y «ninguno coincide».
+## Seguridad y límites
 
-Añadir capas base/Shift/AltGr/teclas muertas, geometría independiente del idioma y pruebas de los mapas. Después generar ejercicios iniciales por posición física para que Dvorak/Colemak no reciban instrucciones QWERTY. Revisar también guías para AZERTY/QWERTZ. No presentar estas tareas como completadas.
+Scrypt N=16384/r=8/p=5 (perfil OWASP de menor memoria para Worker), sal aleatoria y hash versionado. Tokens opacos de 256 bits, solo digest en D1. Cookie HttpOnly/SameSite=Lax/Secure en HTTPS y CSRF en escrituras. Login/creación de salas con límites persistentes. Nunca registrar passwords/cookies.
 
-## Riesgos y trabajo pendiente
+Los duelos validan eventos ordenados, caracteres y velocidad imposible; no se consideran invulnerables a bots. El progreso de Solo sigue declarado por el cliente. No hay recuperación de contraseña, borrado/exportación de cuenta en UI ni auditoría externa. No añadir premios/ranking/certificación con el nivel de integridad actual.
 
-- El catálogo por marcas es navegación inicial; salvo la familia ASUS orientativa, aún no contiene fichas reales de modelos.
-- Los dibujos son esquemas, no fotografías. No se han verificado todas las teclas por país/variante, ni se admiten JIS/ABNT2/split completos.
-- La calibración registra un carácter simple sin modificadores. Las combinaciones y teclas muertas necesitan un editor propio. No cambia el mapa del sistema operativo.
-- El curso inicial es QWERTY y en español, con textos cortos sin acentos. Las alternativas muestran una advertencia cuando corresponde.
-- Progreso enviado por navegador, sin protección antifraude. No sirve para certificaciones/competición.
-- Login limitado a esta instalación. Falta recuperación de cuenta y migraciones. Cookie Secure solo al activar HTTPS con la variable correspondiente.
-- `http.server` es servidor de desarrollo. No exponerlo tal cual a Internet. Ver seguridad antes de cualquier despliegue.
+El polling del rival es aproximadamente 1 s; envío de pulsaciones agrupadas ~150 ms. No afirmar que usa WebSockets. Para escalar, evaluar Durable Objects/WebSockets con métricas de consumo y pruebas de reconexión.
 
-## Preferencias del usuario
+## Siguiente trabajo
 
-Interfaz atractiva y limpia, interacción agradable y cobertura visual útil. El usuario prefiere que trabajes sin confirmaciones innecesarias. No prometas «todos los teclados» hasta tener evidencia y cobertura real. Mantener cuentas, catálogo y desarrollo honesto; el README debe describir lo que existe.
+1. Verificar acceso público/estado de despliegue si fue interrumpido, sin crear otra identidad de Site.
+2. Completar catálogo visual verificable: marca/modelo/variante, imágenes autorizadas y datos de geometría/capas separados. Primer caso ASUS VivoBook X415DA/M415DA.
+3. Adaptar ejercicios por posición para QWERTZ/AZERTY/Dvorak/Colemak; el curso inicial sigue siendo QWERTY/español.
+4. Cuenta: recuperación, exportación/borrado, políticas y pruebas operativas.
+5. Mejorar online con historial de partidas, reconexión más detallada y observabilidad sin secretos; luego evaluar matchmaking.
+6. Dominio: no se confirmó disponibilidad de teclea.io. GitHub Education muestra «Start an application», sin paquete activo confirmado. No inventar beneficios canjeados.
+
+## Contexto del producto
+
+Ver docs/PRODUCTO.md (idea original y cambios), docs/ROADMAP.md, docs/CATALOGO.md, docs/DECISIONES.md, docs/SEGURIDAD.md y docs/SESIONES.md. Interfaz en español, crema/verde/lima, sonido discreto, foco visible y Tab accesible. Matías prefiere avance autónomo y avisos honestos sobre lo pendiente.

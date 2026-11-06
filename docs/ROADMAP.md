@@ -38,3 +38,16 @@
 - [x] Nueve mapas base orientativos y calibración de símbolos.
 - [x] UI en español, adaptable y documentada.
 - [x] Pruebas de integración de autenticación, seguridad básica y progreso.
+
+## Segundo bloque · Cuenta obligatoria y tres modos
+
+- [x] Renombrar interfaz a Teclea.io.
+- [x] Pantalla de registro/login antes de los modos.
+- [x] Tutorial guiado con teclado, manos y práctica, persistido por cuenta.
+- [x] Solo mantiene diez niveles y progreso.
+- [x] Duelo real 1v1 por sala/código/enlace, salida y ganador comunes.
+- [x] Worker y D1 con migraciones, hashes de contraseña compatibles con runtime y pruebas.
+- [ ] Verificar despliegue público terminal y acceso sin sesión (estado definitivo en SESIONES.md).
+- [ ] Completar recuperación/exportación/borrado de cuenta, operación y retención.
+- [ ] Investigar dominio propio con precio/renovación; no comprado ni disponibilidad confirmada.
+- [ ] Ampliar online: historial, reconexión avanzada, luego matchmaking y escalado WebSocket si se justifica.

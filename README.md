@@ -1,74 +1,75 @@
-# Teclario
+# Teclea.io
 
-**Encuentra tu ritmo. Una pequeña escuela de mecanografía, hecha para tus manos.**
+**Encuentra tu ritmo. Tutorial, práctica por niveles y duelos 1v1.**
 
-Primera versión funcional y local de una escuela de mecanografía en español. Lecciones progresivas, teclado que responde a tus pulsaciones, sonido suave y cuentas que recuerdan tu avance. El objetivo del producto es que cualquier persona pueda encontrar su teclado, incluso si solo conoce la marca de su notebook.
+Escuela de mecanografía en español. Antes llamada Teclario; el repositorio conserva ese nombre para mantener su historial.
 
-> Proyecto privado en desarrollo. El catálogo inicial contiene 9 mapas orientativos; todavía no cubre todos los teclados ni verifica todos los modelos. Lee [el alcance real](docs/CATALOGO.md).
+Sitio público: **https://teclea.beigebadge5.chatgpt.site**. Cualquier persona puede abrir el enlace y crear su cuenta con usuario único y contraseña. El código continúa en [GitHub privado](https://github.com/vigneauuu/teclario).
 
-![Vista de la práctica de Teclario](docs/preview.png)
+> `Teclea.io` es el nombre de la aplicación. El dominio `teclea.io` no se ha comprado ni conectado; su disponibilidad registral no está confirmada. El enlace anterior es el alojamiento del proyecto.
 
-## Empezar
+![Los tres modos de Teclea.io](docs/preview.png)
 
-Necesitas Python 3.11 o superior con SQLite y OpenSSL/scrypt. No requiere npm, pip ni servicios externos.
+## Los tres modos
 
-```sh
-python3 server.py
-```
+- **Tutorial:** elegir distribución/geometría, calibrar símbolos, colocar las manos y completar una pequeña práctica. El paso y su finalización quedan guardados.
+- **Solo:** diez lecciones, precisión objetivo, desbloqueo secuencial y resultados guardados por cuenta.
+- **Online:** crear una sala, compartir enlace/código, unirse desde otro equipo, marcar ambos «Estoy listo» y competir con el mismo texto. Salida tras tres segundos, avance validado en servidor y resultado compartido.
 
-Abre **http://127.0.0.1:8765**. En Linux también puedes ejecutar `./iniciar.sh`. Puerto alternativo: `python3 server.py --port 8766`.
+Las cuentas y el progreso del sitio viven en una base alojada Cloudflare D1. No dependen de que el notebook del creador esté encendido. El usuario se identifica por un alias, sin correo obligatorio. No existe recuperación de contraseña todavía.
 
-1. Prueba la primera lección o crea una cuenta con nombre único y contraseña de al menos 10 caracteres.
-2. En **Mi teclado**, compara los tres mapas iniciales. Si no coinciden, despliega la selección por notebook y el resto de distribuciones.
-3. Calibra los símbolos que difieran y termina con el botón o Escape para guardar.
-4. Completa una lección con la precisión objetivo para desbloquear la siguiente.
-5. Vuelve a iniciar sesión para recuperar tu avance y tu teclado.
+## Catálogo: alcance real
 
-La cuenta es **local a esta instalación**, no una cuenta alojada en Internet. No hay recuperación de contraseña todavía. Mantén el servidor abierto mientras practicas; Ctrl+C lo detiene.
+Nueve mapas iniciales orientativos; selección ANSI/ISO por separado y personalización de símbolos base. El catálogo completo de modelos, imágenes verificadas, JIS/ABNT2 y capas Shift/AltGr sigue en desarrollo. No se debe presentar como soporte universal. [Detalles](docs/CATALOGO.md).
 
-## Qué funciona
+## Arquitectura
 
-- Registro, nombres únicos sin distinguir mayúsculas, inicio y cierre de sesión.
-- Contraseñas con scrypt y sesiones en cookie HttpOnly; progreso y preferencias por cuenta en SQLite.
-- 10 lecciones, desbloqueo por precisión, velocidad, errores y resultados guardados.
-- Teclado visual por `KeyboardEvent.code`, evaluación por carácter, guía de dedos y sonido sintetizado con interruptor.
-- Tres opciones iniciales: español latinoamericano, español de España e inglés US. Seis mapas adicionales en el selector.
-- Geometría ANSI/ISO independiente del idioma, referencia ASUS VivoBook X415DA/M415DA, calibración manual y lectura opcional del mapa si el navegador lo permite.
-- Interfaz adaptable a pantallas pequeñas, foco visible y movimiento reducido.
+- `web/`: interfaz ligera en JavaScript/CSS, sin React enviado para la práctica.
+- `worker/index.ts`: entrada Cloudflare Worker y entrega de assets, integrada con el build de Sites/Vinext.
+- `cloud/api.mjs`: cuentas, sesiones, progreso y salas 1v1.
+- `cloud/security.mjs`: scrypt, sesiones y comparación segura.
+- `cloud/race.mjs`: validación de eventos y reglas del duelo.
+- `db/schema.ts` y `drizzle/`: esquema y migraciones D1 versionadas.
+- `.openai/hosting.json`: identidad del sitio y binding `DB`; no contiene secretos.
+- `server.py` y `tests/`: prototipo Python anterior, conservado como referencia y pruebas de la versión local original. **No es el servidor de la versión online.**
 
-## Estructura
+## Desarrollo local
 
-```text
-server.py             HTTP, autenticación, SQLite, lecciones y progreso
-web/app.js            aplicación y motor de práctica
-web/keyboards.js      mapas, posiciones físicas y dedos
-web/style.css         identidad visual y diseño adaptable
-web/index.html        entrada HTML
-tests/test_api.py    pruebas HTTP con base temporal
-data/                cuentas locales; ignorado por Git
-docs/                decisiones, alcance, pruebas, seguridad y registro
-ANTIGRAVITY.md        punto de entrada para continuar el proyecto
-AGENTS.md             instrucciones para agentes de desarrollo
-```
-
-## Verificar
+Node.js 22.13+ (probado con 24.22.2), npm y Git. Las dependencias se instalan dentro del proyecto.
 
 ```sh
-python3 -m unittest discover -s tests -v
+npm ci
+npm run build
 ```
 
-Las pruebas usan una base temporal. No alteran tus cuentas. La validación manual y sus límites están en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+Solo la primera vez, aplica la migración inicial a la base **local**:
 
-## Continuar con Antigravity
+```sh
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_shocking_otto_octavius.sql
+```
 
-Pásale **esta carpeta completa** y dile:
+Después:
 
-> Continúa Teclario. Lee primero AGENTS.md y ANTIGRAVITY.md; revisa el estado real y ejecuta las pruebas antes de cambiar código. Prioriza el catálogo visual verificable y las lecciones adaptadas a cada distribución. Mantén el repositorio privado.
+```sh
+npm start -- --port 8766
+```
 
-- [Idea y requisitos](docs/PRODUCTO.md)
-- [Siguiente trabajo, ordenado](docs/ROADMAP.md)
-- [Decisiones técnicas](docs/DECISIONES.md)
-- [Seguridad y despliegue](docs/SEGURIDAD.md)
-- [Registro de trabajo](docs/SESIONES.md)
+Abre http://127.0.0.1:8766. En el equipo original también está `./iniciar.sh`. La base local es distinta de la alojada: las cuentas creadas localmente no se copian a producción. El servidor local debe conservar su terminal abierta. La web pública funciona de forma independiente.
 
-Repositorio: [vigneauuu/teclario](https://github.com/vigneauuu/teclario), **privado**. No se ha desplegado un sitio público. La carpeta `data/` nunca debe subirse a GitHub. Código privado sin licencia de redistribución concedida por ahora.
+## Pruebas
+
+```sh
+npm test
+```
+
+Ocho pruebas de integración del backend cloud con SQLite real: cuentas, seguridad, niveles, aislamiento, salas, cuenta atrás, pulsaciones, repetición de solicitudes, ganador, abandono y tiempo límite. También se validó un duelo desde dos sesiones de navegador sobre el runtime Workerd/D1 local. [Informe](docs/PRUEBAS.md).
+
+Los duelos son amistosos por invitación. El rival se sincroniza aproximadamente cada segundo mediante polling; las pulsaciones se envían agrupadas y el servidor valida orden, texto y resultado. Aún no hay matchmaking público, ranking ni protección contra automatización sofisticada.
+
+## Publicar y continuar
+
+Seguir el flujo de Sites documentado en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md). Nunca subir `.wrangler/`, `data/`, cookies, claves o tokens. Mantener privado el repositorio de GitHub aunque el servicio sea público.
+
+Para Antigravity: pasa la carpeta completa y pide **«Lee AGENTS.md y ANTIGRAVITY.md y continúa Teclea.io»**. La idea original, los cambios de alcance y el historial están en `docs/`. Los archivos generados y dependencias se pueden reinstalar; no son la fuente.
+
+Código privado, sin licencia pública de redistribución concedida por ahora.

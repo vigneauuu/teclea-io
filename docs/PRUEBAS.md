@@ -1,3 +1,15 @@
+# Validación vigente · Teclea.io cloud
+
+`npm test`: ocho pruebas con esquema real y SQLite, cubriendo cuentas/cookies, CSRF/Origin, niveles, aislamiento, capacidad de sala, cuenta atrás, pulsaciones/duplicados, ganador, abandono, tiempo límite y límites de autenticación.
+
+Build: `npm run build`, preservando integración Sites/Vinext y migraciones D1.
+
+Runtime local Workerd + D1: registro nativo con scrypt y un duelo entre dos sesiones independientes (127.0.0.1 y localhost), avance de ambos visible y mismo ganador. Tutorial completo desde UI, incluida prueba de teclas y finalización guardada. Comprobaciones finales alojadas en SESIONES.md.
+
+No certificar hardware, IME/teclas muertas, carga masiva ni protección contra bots. El catálogo sigue siendo orientativo.
+
+## Registro anterior · prototipo Python
+
 # Validación
 
 ## Pruebas automáticas

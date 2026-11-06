@@ -1,30 +1,31 @@
-# Seguridad y operación
+# Seguridad · versión pública
 
-## Implementado para uso local
+La versión activa es Worker + D1. El servidor Python y sus parámetros antiguos se conservan como prototipo y no se exponen a Internet.
 
-- Bind exclusivo 127.0.0.1, con validación Host localhost/127.0.0.1 y Origin en POST.
-- Passwords con sal independiente y scrypt N=131072, r=8, p=1 (aprox. 128 MiB por hash); comparación de digest en tiempo constante.
-- Cookie de sesión HttpOnly, SameSite=Lax y duración de 7 días; token aleatorio de 256 bits y solo hash en SQLite.
-- Token CSRF requerido en mutaciones autenticadas; JSON, sin CORS.
-- Consultas SQL parametrizadas, escape de contenido dinámico en UI y CSP sin scripts remotos/inline.
-- Límite de tamaño de petición y rate limit básico para registro/login.
-- Base/datos fuera del directorio estático, permisos restrictivos POSIX y exclusión de Git. No se registran claves/cookies en logs de acceso.
+## Cuentas
 
-## Límites
+Usuario ASCII normalizado a minúsculas, 3–24 caracteres y restricción única en D1. Contraseña 10–128 caracteres. Scrypt con sal de 128 bits, N=16384, r=8, p=5, 64 bytes de salida y formato versionado `scrypt-v1`. Es un perfil de menor memoria recomendado por OWASP, apropiado para el límite de memoria del Worker; usa aproximadamente 16 MiB por operación y más trabajo de CPU. Se probó en Workerd, no solo en Node.
 
-Este servidor es de desarrollo. El rate limit es por proceso, se reinicia y no limita globalmente concurrencia/memoria. scrypt puede consumir muchos recursos si se expone a tráfico. No hay recuperación de cuenta, migraciones, segundo factor ni antifraude de métricas. Resultados enviados por navegador se pueden manipular. Los secretos siguen siendo accesibles a quien tenga permisos sobre la cuenta del sistema: protege el equipo y la carpeta.
+Sesión opaca aleatoria de 256 bits, solo digest SHA256 en la base; CSRF independiente por sesión. Cookie HttpOnly, SameSite=Lax, Secure bajo HTTPS, duración de siete días. Logout invalida la sesión en servidor. Datos por usuario autorizados en cada consulta. Las cuentas no necesitan correo ni nombre real.
 
-En HTTP local, la cookie no lleva Secure. Para una futura instalación HTTPS se puede activar `TECLARIO_SECURE_COOKIE=1`; también deben revisarse proxy, Host/Origin, servidor de producción, límites y protección operativa. No basta con cambiar el bind a 0.0.0.0. No abrir puertos ni crear túneles sin petición del usuario.
+Origin del mismo origen para POST, JSON con límite de 20 KB, validación de campos, SQL parametrizado y escape de texto en UI. Rate limiting de login/registro y creación/unión de salas persistente en D1. Las claves de rate limit usan un digest de IP; no se guarda la IP en claro en las tablas de la app. Los registros del proveedor son un ámbito distinto de la app.
 
-No hay telemetría, publicidad, CDN ni servicios de análisis. La lectura del mapa del teclado es opcional y no identifica automáticamente el notebook.
+CSP de mismo origen, encabezados nosniff/Referrer-Policy/Permissions-Policy y HSTS en respuestas HTTPS de API. No hay analytics ni recursos de terceros en la práctica. No registrar cuerpos, passwords, cookies, CSRF o credenciales de despliegue.
 
-## Copias de seguridad
+## Online
 
-Detén el servidor y copia toda la carpeta data/ a una ubicación privada, o usa la API backup de sqlite3 para una copia consistente en vivo. No copies únicamente el fichero principal mientras WAL esté activo. Para restaurar, detén el servidor, resguarda la base actual y restaura la copia. No compartas data/ con un repositorio ni como adjunto público.
+Sala aleatoria por código, máximo dos miembros mediante inserción condicional, estado visible solo para participantes. Inicio compartido cuando ambos están listos y comprobado en servidor. Texto de referencia en servidor, eventos con secuencia creciente, reintentos idempotentes, actualización optimista condicionada a secuencia, ganador elegido mediante escritura condicional. Límite de tiempo común, abandono y rechazo de ritmo imposible.
 
-Variable `TECLARIO_DB` permite otra ruta de base; no cambies de ruta accidentalmente pensando que desaparecieron las cuentas. Los tests usan una base temporal independiente.
+Esto limita manipulación sencilla, pero no impide clientes automatizados o herramientas que escriban a velocidad plausible. **No hay garantía antifraude ni ranking competitivo.** Solo continúa aceptando métricas declaradas por navegador y no debe usarse como certificación.
 
-## Referencias consultadas
+## Datos y operación
 
-- [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
-- [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+D1 alojada, D1 de preview en `.wrangler/` y SQLite Python en `data/` son bases independientes. No copiar cuentas locales a producción ni subirlas a GitHub. `.openai/hosting.json` contiene identidad y nombres lógicos, no secretos. Credenciales de fuente de Sites en memoria y stdin; nunca archivos, variables incluidas en la fuente ni argumentos de shell.
+
+Las salas caducan tras 15 minutos, las partidas tras 120 s. Se limpian sesiones vencidas al autenticar y salas antiguas al crear nuevas. Para una política estricta de retención hace falta mantenimiento programado con autorización y pruebas; actualmente la limpieza es oportunista, no un SLA de borrado.
+
+## Pendiente
+
+Recuperación de contraseña, exportación/borrado desde la interfaz, copias/restauración alojadas, auditoría de seguridad/privacidad, observabilidad y protección global ante abuso distribuido. No prometer disponibilidad ilimitada ni usar premios/identidad real con esta beta. Las ampliaciones del catálogo también requieren revisión de fuentes y derechos de imágenes.
+
+Referencias: [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), [Cloudflare Crypto](https://developers.cloudflare.com/workers/runtime-apis/nodejs/crypto/).

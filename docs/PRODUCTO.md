@@ -31,3 +31,9 @@ Necesita registro con usuario no ocupado y contraseña. Al volver a entrar debe 
 ## Qué no se acordó
 
 No se ha decidido monetización, dominio, proveedor de hosting, licencia pública, funcionalidades sociales ni rankings. No introducirlas como requisitos ni exponer el proyecto públicamente por iniciativa propia.
+
+## Actualización solicitada · segundo bloque
+
+El nombre pasa a **Teclea.io**. El usuario autoriza publicar un servicio accesible desde cualquier lugar mediante enlace, manteniendo privado el código en GitHub. La cuenta se pide al entrar, con opción de login para quien ya tenga una. Tras autenticarse hay tres modos: Tutorial (teclado, postura/manos y primeras teclas), Solo (niveles) y Online (duelos 1v1 con otra persona).
+
+Se puede investigar y aprovechar beneficios de estudiante disponibles, sin inventar que estén activados. Esto sustituye la restricción inicial de no publicar. No incluye autorización para comprar un dominio a un precio desconocido ni aceptar un plan de pago. URL y estado de publicación en README/DESPLIEGUE.md.

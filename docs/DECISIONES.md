@@ -23,3 +23,13 @@ Los mapas son una base provisional, no un corpus universal. La geometría ISO/AN
 ## Identidad visual
 
 Crema, verde bosque, lima suave, tipografía del sistema y sin CDN. Diseño de escritorio con práctica/recorrido lateral, adaptable a pantalla pequeña. Manos dibujadas con CSS, sin imágenes de terceros. Foco visible y respeto por `prefers-reduced-motion`.
+
+## Segundo bloque · Publicación y tres modos
+
+Nuevo requisito de acceso mundial y duelos reales: se adopta Worker Cloudflare + D1 mediante Sites. La UI original se conserva como JS/CSS en web/, se integra con el build mantenido Sites/Vinext y se sirve desde worker/index.ts. El backend público está en cloud/; Python queda como prototipo. D1 genera migraciones Drizzle y separa bases local/alojada.
+
+Login propio de alias/contraseña, pedido explícitamente por el usuario, sobre un sitio con audiencia pública. No exigir identidad ChatGPT al visitante. Se usa scrypt nativo node:crypto, confirmado en runtime Workerd: N=2^14/r=8/p=5, perfil OWASP de 16 MiB, en vez del perfil Python de 128 MiB. Evita exceder la memoria del Worker sin inventar un KDF.
+
+Online por salas de invitación, máximo dos, eventos de pulsación con secuencia y actualización condicional. D1 batch para cambios relacionados y ganador único. Polling ~1 s con lotes ~150 ms, elegido por simplicidad, persistencia y soporte del alojamiento disponible. No se afirma WebSockets ni escalabilidad ilimitada. Si el uso real lo requiere, evaluar Durable Objects/WebSockets con pruebas de reconexión y límites de coste.
+
+El servidor fija salida y resultado; la UI responde localmente y reconcilia confirmaciones. Dos sesiones independientes en navegador comprobaron avance compartido y el mismo ganador. Se detienen actualizaciones periódicas al finalizar y las métricas se congelan al fin de carrera.
