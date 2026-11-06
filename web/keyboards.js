@@ -21,7 +21,7 @@ export const catalogModels=[
  {id:'hp-pavilion-14',brand:'HP',family:'Pavilion / 240 / 245 (referencia general)',form:'14" y 15.6"',verification:'Guía orientativa (varía por SKU regional)',geometries:['iso','ansi'],layouts:['latam','es','us'],notes:'En variantes en español de HP es común encontrar distribución Latinoamérica (`@` en Q, acento agudo junto a P). Comprueba la forma de la tecla Enter antes de calibrar.'},
  {id:'apple-macbook',brand:'Apple',family:'MacBook Air / Pro (referencia general)',form:'Compacto 60%/75% con tecla Command (⌘)',verification:'Guía orientativa (capas Option varían en macOS)',geometries:['iso','ansi'],layouts:['latam','es','us','uk','de','fr'],notes:'En macOS los símbolos de tercera capa se obtienen con Option (⌥). Usa la calibración manual si alguna tecla de signos difiere de los mapas estándar de Windows/Linux.'}
 ];
-export const special={Backspace:'⌫',Tab:'Tab',CapsLock:'Bloq',Enter:'Enter',ShiftLeft:'Shift',ShiftRight:'Shift',ControlLeft:'Ctrl',ControlRight:'Ctrl',MetaLeft:'⌘',AltLeft:'Alt',AltRight:'Alt Gr',Space:'Espacio'};
+export const special={Backspace:'← ⌫',Tab:'Tab',CapsLock:'Bloq',Enter:'Enter',ShiftLeft:'Shift',ShiftRight:'Shift',ControlLeft:'Ctrl',ControlRight:'Ctrl',MetaLeft:'⌘',AltLeft:'Alt',AltRight:'Alt Gr',Space:'Espacio'};
 export function label(code,layout,custom={},layer='base') {
  if(layer==='shift')return custom['shift:'+code]??layout.shift?.[code]??(layout.map[code]?.length===1?layout.map[code].toUpperCase():special[code]??'');
  if(layer==='altgr')return custom['altgr:'+code]??layout.altgr?.[code]??(special[code]??'');

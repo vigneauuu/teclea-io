@@ -169,3 +169,18 @@ Rediseñar la experiencia general:
   - Compilación de producción: `npm run build` sin errores.
   - Despliegue en producción en Vercel: `npx vercel deploy --prod --yes` hacia `https://teclea-io.vercel.app`.
 
+## 2026-11-06 · Séptimo bloque: error visible con corrección obligatoria (`←` / `⌫`), mayor exigencia, diagnóstico en vivo y mapa global del curso
+
+- **Error visible en el texto y corrección con flecha izquierda / Borrar (`web/app.js`, `web/style.css`, `web/keyboards.js`):**
+  - Al equivocarse de tecla (por ejemplo, si pide `F` y se pulsa `P`), el texto superior (`#target`) muestra en rojo la letra equivocada (`P`) tachada junto a la letra esperada (`f`), aparece el aviso `#mistake-callout` (`✗ Pusiste «P» en lugar de «F» · Pulsa ← o ⌫ para corregir`) y el avance queda bloqueado hasta pulsar la flecha izquierda (`ArrowLeft` `←`) o `Backspace` (`← ⌫`).
+  - En el teclado visual se marca en rojo la tecla pulsada por error (`.wrong-key`), se resalta en ámbar la tecla `← ⌫` (`.fix-key`) y las manos superpuestas apuntan a la corrección antes de retomar la letra objetivo.
+- **Niveles más exigentes y diagnóstico en tiempo real (`cloud/lessons.json`, `cloud/api.mjs`, `web/app.js`):**
+  - Se incrementó la dificultad de las 18 clases: metas de precisión de `95%` a `97%`, requisito de velocidad mínima `minWpm` (`15` a `30 PPM`) validado tanto en cliente como en `/api/attempt`, y textos más largos y completos.
+  - Panel en vivo `#live-diagnostics` con dos tarjetas: **«Qué tan cerca estás de pasar el nivel»** (precisión actual vs. meta, velocidad actual vs. mínima, margen exacto de errores restantes antes de caer bajo la meta y porcentaje de avance) y **«En qué estás fallando»** (pares exactos confundidos como `F → pusiste P ×2` y dedo específico que requiere refuerzo).
+- **Mapa global del curso por Apartados (`courseMapHtml`, `triggerCourseMapToast`):**
+  - Cinta compacta superior con los **7 Apartados del curso global** (`1. Fila Guía` a `7. Maestría`) y botón desplegable `🗺️ Apartado X/7 · % global`.
+  - Panel flotante `#course-map-drawer` que se muestra automáticamente durante 3,4 segundos al entrar o avanzar de clase y se oculta solo (o al teclear la primera letra) para no estorbar durante la práctica.
+- **Verificación y publicación:**
+  - `npm test` (9/9 pasando), `npm run build`, despliegue en producción en `https://teclea-io.vercel.app`, prueba de humo en vivo `scripts/smoke-live.mjs` y sincronización con GitHub (`origin/main`).
+
+

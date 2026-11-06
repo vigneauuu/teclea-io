@@ -60,8 +60,9 @@ El polling del rival es aproximadamente 1 s; envío de pulsaciones agrupadas ~15
 3. [x] Añadida exportación (JSON) y eliminación de cuenta con borrado en cascada (`/api/account/export`, `/api/account/delete`).
 4. [x] Desplegado en producción en **Vercel** bajo **`https://teclea-io.vercel.app`** (`vercel.json`, `api/teclea.mjs`, `cloud/vercel-entry.mjs`, `cloud/db-adapter.mjs`) y verificado con `node scripts/smoke-live.mjs https://teclea-io.vercel.app` (200 OK, registro, progreso, duelo 1v1 y borrado de cuentas de prueba). Base de datos permanente con Turso Cloud integrada.
 5. [x] Superposición de manos vectoriales anatómicas realistas (`web/hands.svg`, `web/app.js`, `web/style.css`) con baja opacidad y animación por tecla para todo el abecedario, números y signos.
-6. Adaptar ejercicios por posición para QWERTZ/AZERTY/Dvorak/Colemak; el curso inicial sigue siendo QWERTY/español.
-7. Completar fotografías propias/licenciadas de modelos físicos y mejorar online con historial de partidas y matchmaking.
+6. [x] Marcado visual de la letra equivocada en el texto y teclado con corrección obligatoria mediante flecha izquierda (`←`) o `Backspace` (`← ⌫`), niveles más exigentes (`95%–97%` + `minWpm`), diagnóstico en vivo de errores/cercanía a aprobar y mapa global del curso en 7 Apartados con auto-ocultamiento.
+7. Adaptar ejercicios por posición para QWERTZ/AZERTY/Dvorak/Colemak; el curso inicial sigue siendo QWERTY/español.
+8. Completar fotografías propias/licenciadas de modelos físicos y mejorar online con historial de partidas y matchmaking.
 
 ## Contexto del producto
 
