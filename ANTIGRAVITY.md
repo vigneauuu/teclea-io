@@ -54,7 +54,7 @@ El polling del rival es aproximadamente 1 s; envío de pulsaciones agrupadas ~15
 
 ## Siguiente trabajo
 
-0. **URGENTE:** en Vercel las cuentas están en `/tmp` y se pierden al reiniciar la función. Hay que activar Turso (ver docs/SESIONES.md, quinto bloque) para que sean permanentes.
+0. Vercel ya usa Turso (`teclea-db`) para cuentas permanentes. Verificar persistencia tras inactividad prolongada.
 
 1. [x] Verificado acceso público y prueba de humo completa (`scripts/smoke-live.mjs`) sobre el sitio alojado.
 2. [x] Añadidas capas `Shift` y `AltGr`, indicador de teclas muertas y fichas orientativas por marca en `web/keyboards.js` y `web/app.js`.

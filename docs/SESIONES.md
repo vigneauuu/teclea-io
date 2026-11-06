@@ -151,3 +151,7 @@ Rediseñar la experiencia general:
 - **LÍMITE IMPORTANTE:** sin `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`, Vercel guarda las cuentas en `/tmp` (SQLite), que **se borra cuando la función serverless se reinicia**. Cuentas y progreso NO son permanentes todavía.
 - **Pendiente para persistencia:** aceptar los términos de Turso en el navegador (`https://vercel.com/matiu3/~/integrations/accept-terms/tursocloud?source=cli`) y luego correr `vercel integration add tursocloud/database --name teclea-db` en la carpeta del proyecto; después `vercel deploy --prod --yes`. El adaptador crea las tablas solo.
 - GitHub: los commits están locales; la terminal no tiene credenciales para `git push`.
+
+### Actualización: Turso activado (19:02)
+- Aceptados los términos por Matías; `vercel integration add tursocloud/database --name teclea-db` creó la base `teclea-db` y conectó `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN` al proyecto `teclea`. `.env.local` (ignorado por Git) contiene esas claves; no subirlo.
+- Redeploy en `https://teclea-io.vercel.app` y prueba en vivo: registro 200, duplicado 409 con mensaje claro, login 200, borrado 200. **Las cuentas en Vercel ahora usan base permanente (Turso).** No se verificó aún que sobrevivan a un reinicio en frío tras horas de inactividad; conviene revisar mañana con una cuenta real.
