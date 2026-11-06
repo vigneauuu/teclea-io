@@ -1,182 +1,146 @@
 [
   {
     "id": 0,
-    "unit": "Apartado 1 · Fila Guía (Home Row)",
-    "unitShort": "1. Fila Guía",
-    "title": "Anclas F y J · Memoria táctil",
-    "instruction": "Apoya los índices sobre F y J (siente el relieve). Si te equivocas de tecla, verás la letra errónea en rojo: pulsa la flecha izquierda (←) o Borrar (⌫) para corregirla.",
-    "text": "f j ff jj fj jf fff jjj fjf jfj ffj jjf fjf jfj fff jjj fj jf ffj jjf fjf jfj ff jj fj jf fjf jfj",
-    "target": 95,
-    "minWpm": 15
+    "unit": "Unidad 1 · Fila Guía (Home Row)",
+    "title": "Anclas F y J",
+    "instruction": "Apoya los índices sobre F y J (siente el relieve). Mira la pantalla: las manos translúcidas te muestran qué dedo se estira en cada pulsación.",
+    "text": "f j f j ff jj fj jf fff jjj fjf jfj fj jf ff jj fj jf",
+    "target": 85
   },
   {
     "id": 1,
-    "unit": "Apartado 1 · Fila Guía (Home Row)",
-    "unitShort": "1. Fila Guía",
+    "unit": "Unidad 1 · Fila Guía (Home Row)",
     "title": "Dedos medios y anulares: D K S L",
-    "instruction": "Abre hacia los lados con los dedos medios (D, K) y anulares (S, L). Mantén las muñecas firmes y regresa siempre a la fila base.",
-    "text": "d k s l dk sl fjdk slkd fds jkl dks lsd fdjk skdl fdsj klfd sdf lkj dfjk lkjs fdsj kldf sdkf jlsd",
-    "target": 95,
-    "minWpm": 16
+    "instruction": "Abre hacia los lados con los dedos medios (D, K) y anulares (S, L). Vuelve siempre a la posición base después de pulsar.",
+    "text": "d k s l dk sl fjdk slkd fds jkl dks lsd fdjk skdl fdsj klfd",
+    "target": 86
   },
   {
     "id": 2,
-    "unit": "Apartado 1 · Fila Guía (Home Row)",
-    "unitShort": "1. Fila Guía",
+    "unit": "Unidad 1 · Fila Guía (Home Row)",
     "title": "Meñiques y centro: A Ñ G H",
-    "instruction": "Los meñiques controlan A y Ñ; los índices se estiran al centro para G y H. Cuida no levantar los demás dedos de su sitio.",
-    "text": "a ñ g h fg hj añ gh fgh jhg asdf ñlkj asdfg hjklñ hala gala faja llaga hada saga gafas alhaja",
-    "target": 95,
-    "minWpm": 17
+    "instruction": "Los meñiques controlan A y Ñ; los índices se estiran al centro para G y H. Con esto dominas toda la fila central.",
+    "text": "a ñ g h fg hj añ gh fgh jhg asdf ñlkj hala gala faja llaga hada",
+    "target": 87
   },
   {
     "id": 3,
-    "unit": "Apartado 1 · Fila Guía (Home Row)",
-    "unitShort": "1. Fila Guía",
-    "title": "Control total de la fila guía",
-    "instruction": "Supera este examen de la fila central manteniendo ritmo constante y precisión alta sin mirar el teclado.",
-    "text": "la sala da alas a la falda la hada jala la soga salada en la laja llana las hadas hallan la gala en la sala",
-    "target": 95,
-    "minWpm": 18
+    "unit": "Unidad 1 · Fila Guía (Home Row)",
+    "title": "Palabras reales en la fila guía",
+    "instruction": "Combina toda la fila central y usa el pulgar para el espacio. Mantén un ritmo constante sin mirar el teclado.",
+    "text": "la sala da alas a la falda la hada jala la soga salada en la laja llana",
+    "target": 88
   },
   {
     "id": 4,
-    "unit": "Apartado 2 · Fila Superior (QWERTY)",
-    "unitShort": "2. Fila Superior",
+    "unit": "Unidad 2 · Fila Superior (QWERTY)",
     "title": "Alcance superior central: R U T Y",
-    "instruction": "Tus índices suben desde F y J hacia R, T, Y y U. Extiende únicamente el índice correspondiente y vuelve de inmediato a F y J.",
-    "text": "fr ju ft jy r u t y fru jut ruta tuya furia trufa fruta yuta rutinas futuras truco turba furor yugo",
-    "target": 95,
-    "minWpm": 18
+    "instruction": "Tus índices suben desde F y J hacia R, T, Y y U. Observa en la silueta cómo solo se extiende el índice mientras los demás descansan.",
+    "text": "fr ju ft jy r u t y fru jut ruta tuya furia trufa fruta yuta",
+    "target": 88
   },
   {
     "id": 5,
-    "unit": "Apartado 2 · Fila Superior (QWERTY)",
-    "unitShort": "2. Fila Superior",
+    "unit": "Unidad 2 · Fila Superior (QWERTY)",
     "title": "Vocales y alcance medio: E I W O",
-    "instruction": "Dedos medios suben a E e I; anulares a W y O. Domina las vocales principales sin perder la referencia táctil.",
-    "text": "de ki sw lo ed ik ws ol dedo lodo rito toro tiro cuero suerte ruido oeste serie hierro oído",
-    "target": 95,
-    "minWpm": 19
+    "instruction": "Dedos medios a E e I; anulares a W y O. Ya puedes formar la mayoría de las palabras del español.",
+    "text": "de ki sw lo ed ik ws ol dedo lodo rito toro tiro cuero suerte",
+    "target": 88
   },
   {
     "id": 6,
-    "unit": "Apartado 2 · Fila Superior (QWERTY)",
-    "unitShort": "2. Fila Superior",
+    "unit": "Unidad 2 · Fila Superior (QWERTY)",
     "title": "Meñiques arriba y fluidez: Q P",
-    "instruction": "Sube los meñiques hacia Q y P sin rotar las muñecas. Escribe oraciones completas combinando fila guía y superior.",
-    "text": "aq ñp qu po quiero que tu equipo pueda preparar todo el parque porque quien persevera logra su propósito",
-    "target": 95,
-    "minWpm": 20
+    "instruction": "Sube los meñiques hacia Q y P sin levantar las muñecas. Escribe frases completas uniendo fila guía y fila superior.",
+    "text": "aq ñp qu po quiero que tu equipo pueda preparar todo el parque",
+    "target": 89
   },
   {
     "id": 7,
-    "unit": "Apartado 3 · Fila Inferior (ZXCVBNM)",
-    "unitShort": "3. Fila Inferior",
+    "unit": "Unidad 3 · Fila Inferior (ZXCVBNM)",
     "title": "Diagonal inferior con índices: V B N M",
-    "instruction": "Los índices bajan a V, B, N y M. Evita hundir las muñecas en el borde del computador.",
-    "text": "fv fb jn jm v b n m vano nube mano buen vino nave nueva bambú vivir rumbo ambos enviar",
-    "target": 95,
-    "minWpm": 20
+    "instruction": "Los índices bajan a V, B, N y M. Mantén la palma estable en el aire o apoyada suavemente sin tensar los hombros.",
+    "text": "fv fb jn jm v b n m vano nube mano buen vino nave nueva",
+    "target": 89
   },
   {
     "id": 8,
-    "unit": "Apartado 3 · Fila Inferior (ZXCVBNM)",
-    "unitShort": "3. Fila Inferior",
+    "unit": "Unidad 3 · Fila Inferior (ZXCVBNM)",
     "title": "Completando el alfabeto: C X Z",
-    "instruction": "Dedo medio izquierdo baja a C, anular a X y meñique a Z. Con esta clase dominas las 27 letras del español.",
-    "text": "dc sx az c x z caza taza brazo mezcla exacto avanzar con calma firmeza audaz examen raíz",
-    "target": 95,
-    "minWpm": 21
+    "instruction": "Dedo medio baja a C, anular a X y meñique a Z. Con esta lección cubres las 27 letras del abecedario.",
+    "text": "dc sx az c x z caza taza brazo mezcla exacto avanzar con calma",
+    "target": 90
   },
   {
     "id": 9,
-    "unit": "Apartado 4 · Mayúsculas y Puntuación",
-    "unitShort": "4. Mayúsculas",
+    "unit": "Unidad 4 · Mayúsculas y Puntuación",
     "title": "Uso cruzado de Shift y Mayúsculas",
-    "instruction": "Para cada mayúscula, mantén pulsado Shift con el meñique de la mano contraria a la letra que vas a teclear.",
-    "text": "Madrid Lima Bogota Santiago Buenos Aires. Cada palabra bien escrita exige coordinar ambas manos con precisión.",
-    "target": 96,
-    "minWpm": 22
+    "instruction": "Para escribir una mayúscula, mantén pulsado Shift con el meñique de la mano contraria a la letra iluminada.",
+    "text": "Madrid Lima Bogota Santiago Buenos Aires. Cada palabra cuenta hoy.",
+    "target": 90
   },
   {
     "id": 10,
-    "unit": "Apartado 4 · Mayúsculas y Puntuación",
-    "unitShort": "4. Mayúsculas",
-    "title": "Comas, puntos, punto y coma",
-    "instruction": "El dedo medio derecho baja a la coma (,) y el anular al punto (.). Respeta las pausas sin frenar el flujo.",
-    "text": "Escribe despacio, corrige con calma, vuelve a empezar; paso a paso, sin mirar las teclas, todo se domina.",
-    "target": 96,
-    "minWpm": 22
+    "unit": "Unidad 4 · Mayúsculas y Puntuación",
+    "title": "Comas, puntos, guiones y signos",
+    "instruction": "El dedo medio derecho baja a la coma (,) y el anular al punto (.). Respira en cada pausa y conserva la precisión.",
+    "text": "Escribe despacio, corrige con calma, vuelve a empezar; paso a paso, todo llega.",
+    "target": 91
   },
   {
     "id": 11,
-    "unit": "Apartado 5 · Tildes y Acentos",
-    "unitShort": "5. Tildes",
+    "unit": "Unidad 5 · Tildes y Acentos del Español",
     "title": "Vocales con tilde: á é í ó ú",
     "instruction": "Pulsa primero la tecla de tilde (´) con el meñique derecho, suéltala y enseguida pulsa la vocal correspondiente.",
-    "text": "canción brújula médico árbol fácil rápido música camión después también práctico hábito común lógica",
-    "target": 96,
-    "minWpm": 23
+    "text": "canción brújula médico árbol fácil rápido música camión después también",
+    "target": 91
   },
   {
     "id": 12,
-    "unit": "Apartado 5 · Tildes y Acentos",
-    "unitShort": "5. Tildes",
+    "unit": "Unidad 5 · Tildes y Acentos del Español",
     "title": "Oraciones acentuadas y signos ¿? ¡!",
-    "instruction": "Combina mayúsculas, tildes y signos de apertura y cierre en español sin perder precisión.",
-    "text": "¡Qué buen día! ¿Sabías que la práctica metódica transforma la agilidad y precisión de tus manos?",
-    "target": 96,
-    "minWpm": 24
+    "instruction": "Combina mayúsculas, tildes y puntuación en frases reales. Mira cómo la guía te indica la tecla muerta antes de la vocal.",
+    "text": "¡Qué buen día! ¿Sabías que la práctica metódica transforma la agilidad de tus manos?",
+    "target": 92
   },
   {
     "id": 13,
-    "unit": "Apartado 6 · Números y Símbolos",
-    "unitShort": "6. Números",
+    "unit": "Unidad 6 · Fila Numérica y Símbolos",
     "title": "Números 1 al 0 desde la posición base",
-    "instruction": "Estira cada dedo hacia la fila superior numérica respetando su columna asignada y vuelve a F y J.",
-    "text": "1 2 3 4 5 6 7 8 9 0 1998 2026 365 días 24 horas 60 minutos 100 por ciento 480 kilómetros",
-    "target": 96,
-    "minWpm": 24
+    "instruction": "Estira cada dedo hacia la fila superior de números siguiendo su columna de color y regresa de inmediato a F y J.",
+    "text": "1 2 3 4 5 6 7 8 9 0 1998 2026 365 días 24 horas 60 minutos 100 por ciento",
+    "target": 91
   },
   {
     "id": 14,
-    "unit": "Apartado 6 · Números y Símbolos",
-    "unitShort": "6. Números",
+    "unit": "Unidad 6 · Fila Numérica y Símbolos",
     "title": "Fechas, cantidades, paréntesis y porcentajes",
-    "instruction": "Integra cifras, paréntesis y signos de porcentaje manteniendo la vista fija en el texto.",
-    "text": "El informe (versión 2.4) indica que el 95% de los 120 alumnos superó las 45 palabras por minuto.",
-    "target": 96,
-    "minWpm": 25
+    "instruction": "Integra cifras y símbolos frecuentes sin despegar la vista del texto.",
+    "text": "El informe (versión 2.4) indica que el 85% de los 120 alumnos superó las 45 palabras por minuto.",
+    "target": 92
   },
   {
     "id": 15,
-    "unit": "Apartado 7 · Párrafos Largos y Maestría",
-    "unitShort": "7. Maestría",
+    "unit": "Unidad 7 · Párrafos Largos y Maestría",
     "title": "Párrafo completo I · Ritmo y ergonomía",
-    "instruction": "Mantén los hombros relajados y lee una palabra por delante de tus dedos. El margen de error es mínimo.",
+    "instruction": "Mantén los hombros sueltos y lee una palabra por delante de tus dedos. Prioriza el flujo continuo.",
     "text": "Aprender mecanografía no consiste en mover los dedos con prisa, sino en construir memoria muscular precisa. Cuando cada mano respeta su zona en el teclado y vuelve siempre a las teclas guía F y J, la vista queda libre para concentrarse en las ideas.",
-    "target": 96,
-    "minWpm": 26
+    "target": 93
   },
   {
     "id": 16,
-    "unit": "Apartado 7 · Párrafos Largos y Maestría",
-    "unitShort": "7. Maestría",
+    "unit": "Unidad 7 · Párrafos Largos y Maestría",
     "title": "Párrafo completo II · Crónica con tildes y cifras",
-    "instruction": "Texto extenso con acentos, signos de puntuación, mayúsculas y números a ritmo sostenido.",
+    "instruction": "Texto extenso con acentos, signos de puntuación, mayúsculas y números.",
     "text": "Durante los últimos 15 años, la escritura digital se convirtió en nuestra herramienta principal de estudio y trabajo. Sin embargo, pocas personas dedican 20 minutos diarios a entrenar la postura correcta: espalda apoyada, muñecas alineadas y pulsaciones suaves.",
-    "target": 97,
-    "minWpm": 28
+    "target": 94
   },
   {
     "id": 17,
-    "unit": "Apartado 7 · Párrafos Largos y Maestría",
-    "unitShort": "7. Maestría",
+    "unit": "Unidad 7 · Párrafos Largos y Maestría",
     "title": "Prueba final de maestría · Dominio total",
     "instruction": "Demuestra todo lo aprendido escribiendo este párrafo completo con tildes, puntuación, mayúsculas y números sin mirar el teclado.",
     "text": "¡Felicidades por llegar hasta aquí! Hoy tus 10 dedos recorren las 4 filas del teclado con total autonomía: letras, mayúsculas, números (0 al 9), comas, puntos y cada tilde del español. ¿Cuál es el próximo paso? Seguir practicando a tu propio ritmo y disfrutar del camino.",
-    "target": 97,
-    "minWpm": 30
+    "target": 95
   }
 ]

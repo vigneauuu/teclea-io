@@ -169,17 +169,14 @@ Rediseñar la experiencia general:
   - Compilación de producción: `npm run build` sin errores.
   - Despliegue en producción en Vercel: `npx vercel deploy --prod --yes` hacia `https://teclea-io.vercel.app`.
 
-## 2026-11-06 · Séptimo bloque: error visible con corrección obligatoria (`←` / `⌫`), mayor exigencia, diagnóstico en vivo y mapa global del curso
+## 2026-11-06 · Séptimo bloque: gráfica superior limpia de nivel y escritura fluida con errores en rojo (`←` / `⌫`)
 
-- **Error visible en el texto y corrección con flecha izquierda / Borrar (`web/app.js`, `web/style.css`, `web/keyboards.js`):**
-  - Al equivocarse de tecla (por ejemplo, si pide `F` y se pulsa `P`), el texto superior (`#target`) muestra en rojo la letra equivocada (`P`) tachada junto a la letra esperada (`f`), aparece el aviso `#mistake-callout` (`✗ Pusiste «P» en lugar de «F» · Pulsa ← o ⌫ para corregir`) y el avance queda bloqueado hasta pulsar la flecha izquierda (`ArrowLeft` `←`) o `Backspace` (`← ⌫`).
-  - En el teclado visual se marca en rojo la tecla pulsada por error (`.wrong-key`), se resalta en ámbar la tecla `← ⌫` (`.fix-key`) y las manos superpuestas apuntan a la corrección antes de retomar la letra objetivo.
-- **Niveles más exigentes y diagnóstico en tiempo real (`cloud/lessons.json`, `cloud/api.mjs`, `web/app.js`):**
-  - Se incrementó la dificultad de las 18 clases: metas de precisión de `95%` a `97%`, requisito de velocidad mínima `minWpm` (`15` a `30 PPM`) validado tanto en cliente como en `/api/attempt`, y textos más largos y completos.
-  - Panel en vivo `#live-diagnostics` con dos tarjetas: **«Qué tan cerca estás de pasar el nivel»** (precisión actual vs. meta, velocidad actual vs. mínima, margen exacto de errores restantes antes de caer bajo la meta y porcentaje de avance) y **«En qué estás fallando»** (pares exactos confundidos como `F → pusiste P ×2` y dedo específico que requiere refuerzo).
-- **Mapa global del curso por Apartados (`courseMapHtml`, `triggerCourseMapToast`):**
-  - Cinta compacta superior con los **7 Apartados del curso global** (`1. Fila Guía` a `7. Maestría`) y botón desplegable `🗺️ Apartado X/7 · % global`.
-  - Panel flotante `#course-map-drawer` que se muestra automáticamente durante 3,4 segundos al entrar o avanzar de clase y se oculta solo (o al teclear la primera letra) para no estorbar durante la práctica.
+- **Interfaz limpia sin ruido visual ni saltos de teclado (`web/app.js`, `web/style.css`):**
+  - Se eliminaron los paneles diagnósticos y avisos emergentes que añadían ruido visual o desplazaban el teclado hacia abajo al equivocarse.
+  - Arriba de la tarjeta de práctica se muestra una **gráfica horizontal compacta de los 18 niveles** (`.level-graph` / `.level-track`) indicando en qué nivel y unidad va el usuario sin mover el layout.
+- **Escritura continua con letras equivocadas visibles y retroceso múltiple (`typedChars`, `stepBack`):**
+  - Al equivocarse de tecla (por ejemplo, poner `j` y luego `k`), el cursor no se queda clavado: escribe `j` y `k` en rojo (`.wrong`) en cada posición y sigue avanzando.
+  - Si te equivocas varias veces seguidas (p. ej. 3 letras), presionas 3 veces la flecha a la izquierda (`←`) o Borrar (`⌫`) para retroceder 3 posiciones y escribir las letras correctas, sin que el teclado se mueva ni un píxel hacia abajo.
 - **Verificación y publicación:**
   - `npm test` (9/9 pasando), `npm run build`, despliegue en producción en `https://teclea-io.vercel.app`, prueba de humo en vivo `scripts/smoke-live.mjs` y sincronización con GitHub (`origin/main`).
 

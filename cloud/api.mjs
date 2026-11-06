@@ -124,7 +124,7 @@ export async function handleApi(request,db,clock=Date.now){
    const {lesson,total,errors,duration}=body;
    if(!Number.isInteger(lesson)||!lessons[lesson]||total!==lessons[lesson].text.length||!Number.isInteger(errors)||errors<0||errors>10000||typeof duration!=='number'||!Number.isFinite(duration)||duration<1||duration>86400)fail(400,'Resultado inválido.');
    if(lesson&&!await first(db,'SELECT 1 FROM tc_attempts WHERE uid=? AND lesson=? AND passed=1',s.uid,lesson-1))fail(403,'Completa primero la lección anterior.');
-   const accuracy=Math.round(1000*total/(total+errors))/10,wpm=Math.round(total/5/(duration/60)*10)/10,passed=accuracy>=lessons[lesson].target&&wpm>=(lessons[lesson].minWpm||0);
+   const accuracy=Math.round(1000*total/(total+errors))/10,wpm=Math.round(total/5/(duration/60)*10)/10,passed=accuracy>=lessons[lesson].target;
    await run(db,'INSERT INTO tc_attempts(uid,lesson,accuracy,wpm,passed,created) VALUES(?,?,?,?,?,?)',s.uid,lesson,accuracy,wpm,Number(passed),now);return json({accuracy,wpm,passed});
   }
   if(path==='/api/duels/create'){
