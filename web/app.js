@@ -98,7 +98,8 @@ function keyboard(showLayer=activeLayer,withOverlay=false){
 }
 function updateHandsOverlay(stroke){
  const container=document.getElementById('hands-wrapper');
- if(!container)return;
+ const board=document.querySelector('.keyboard-stage .keyboard');
+ if(!container||!board)return;
  let svg=container.querySelector('#hand-both');
  if(!svg){
   if(!handsSvgDoc){
@@ -109,31 +110,107 @@ function updateHandsOverlay(stroke){
   svg=handsSvgDoc.cloneNode(true);
   container.appendChild(svg);
  }
+ const boardRect=board.getBoundingClientRect();
+ if(!boardRect.width||!boardRect.height)return;
+ const svgScale=900/boardRect.width;
+ function keyCenter(code){
+  const el=board.querySelector(`[data-code="${code}"]`);
+  if(!el)return null;
+  const r=el.getBoundingClientRect();
+  return{
+   cx:(r.left+r.width/2-boardRect.left)*svgScale,
+   cy:(r.top+r.height/2-boardRect.top)*svgScale
+  };
+ }
+ const sx=1.68,sy=1.50;
+ const fCenter=keyCenter('KeyF')||{cx:275,cy:128};
+ const jCenter=keyCenter('KeyJ')||{cx:439,cy:128};
  let leftPose='hand-neutral-left';
  let rightPose='hand-neutral-right';
+ let leftTx=fCenter.cx-263*sx,leftTy=fCenter.cy-168*sy;
+ let rightTx=jCenter.cx-354*sx,rightTy=jCenter.cy-168*sy;
+ let mainDot=null,modDot=null;
  if(stroke&&stroke.code){
   const code=stroke.code==='ISOEnterTop'?'Enter':stroke.code;
   const handId=CODE_TO_HAND[code];
-  if(handId){
+  const kc=keyCenter(code);
+  if(handId&&kc){
+   mainDot=kc;
    if(code==='Space'){
     rightPose='hand-space';
-    leftPose='hand-neutral-left';
+    const g=svg.querySelector(`#${rightPose}`);
+    const tx=Number(g?.dataset.tipX||323.4),ty=Number(g?.dataset.tipY||218.2);
+    mainDot={cx:kc.cx+35,cy:kc.cy};
+    rightTx=mainDot.cx-tx*sx;
+    rightTy=mainDot.cy-ty*sy;
    }else if(LEFT_HAND_CODES.has(code)){
     leftPose=handId;
-    rightPose=stroke.shiftKey?'hand-shift-right':'hand-neutral-right';
+    const g=svg.querySelector(`#${leftPose}`);
+    const tx=Number(g?.dataset.tipX||265.6),ty=Number(g?.dataset.tipY||168.1);
+    leftTx=kc.cx-tx*sx;
+    leftTy=kc.cy-ty*sy;
+    if(stroke.shiftKey){
+     const sc=keyCenter(stroke.shiftKey);
+     if(sc){
+      rightPose='hand-shift-right';
+      const sg=svg.querySelector(`#${rightPose}`);
+      const stx=Number(sg?.dataset.tipX||495.7),sty=Number(sg?.dataset.tipY||191);
+      rightTx=sc.cx-stx*sx;
+      rightTy=sc.cy-sty*sy;
+      modDot=sc;
+     }
+    }
    }else{
     rightPose=handId;
-    leftPose=stroke.shiftKey?'hand-shift-left':'hand-neutral-left';
+    const g=svg.querySelector(`#${rightPose}`);
+    const tx=Number(g?.dataset.tipX||357.1),ty=Number(g?.dataset.tipY||159.1);
+    rightTx=kc.cx-tx*sx;
+    rightTy=kc.cy-ty*sy;
+    if(stroke.shiftKey){
+     const sc=keyCenter(stroke.shiftKey);
+     if(sc){
+      leftPose='hand-shift-left';
+      const sg=svg.querySelector(`#${leftPose}`);
+      const stx=Number(sg?.dataset.tipX||142.8),sty=Number(sg?.dataset.tipY||191.9);
+      leftTx=sc.cx-stx*sx;
+      leftTy=sc.cy-sty*sy;
+      modDot=sc;
+     }
+    }
    }
   }
  }
- const groups=svg.querySelectorAll('g[id^="hand-"], g[id="shift-alt-right"]');
+ const dotEl=svg.querySelector('#finger-press-dot');
+ if(dotEl){
+  if(mainDot){
+   dotEl.setAttribute('cx',mainDot.cx.toFixed(1));
+   dotEl.setAttribute('cy',mainDot.cy.toFixed(1));
+   dotEl.classList.add('dot-active');
+  }else{
+   dotEl.classList.remove('dot-active');
+  }
+ }
+ const modDotEl=svg.querySelector('#finger-mod-dot');
+ if(modDotEl){
+  if(modDot){
+   modDotEl.setAttribute('cx',modDot.cx.toFixed(1));
+   modDotEl.setAttribute('cy',modDot.cy.toFixed(1));
+   modDotEl.classList.add('dot-active');
+  }else{
+   modDotEl.classList.remove('dot-active');
+  }
+ }
+ const groups=svg.querySelectorAll('g.hand-pose');
  for(let i=0;i<groups.length;i++){
   const g=groups[i];
-  if(g.id===leftPose||g.id===rightPose){
-   g.style.display='inline';
+  if(g.id===leftPose){
+   g.setAttribute('transform',`translate(${leftTx.toFixed(1)},${leftTy.toFixed(1)}) scale(${sx},${sy})`);
+   g.classList.add('pose-active');
+  }else if(g.id===rightPose){
+   g.setAttribute('transform',`translate(${rightTx.toFixed(1)},${rightTy.toFixed(1)}) scale(${sx},${sy})`);
+   g.classList.add('pose-active');
   }else{
-   g.style.display='none';
+   g.classList.remove('pose-active');
   }
  }
 }
