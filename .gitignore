@@ -1,0 +1,10 @@
+data/*
+!data/.gitkeep
+__pycache__/
+*.pyc
+.env
+.venv/
+.DS_Store
+.coverage
+docs/*.jpg
+docs/teclario-vista.png

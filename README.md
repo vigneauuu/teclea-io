@@ -6,6 +6,8 @@ Primera versión funcional y local de una escuela de mecanografía en español. 
 
 > Proyecto privado en desarrollo. El catálogo inicial contiene 9 mapas orientativos; todavía no cubre todos los teclados ni verifica todos los modelos. Lee [el alcance real](docs/CATALOGO.md).
 
+![Vista de la práctica de Teclario](docs/preview.png)
+
 ## Empezar
 
 Necesitas Python 3.11 o superior con SQLite y OpenSSL/scrypt. No requiere npm, pip ni servicios externos.
@@ -31,7 +33,7 @@ La cuenta es **local a esta instalación**, no una cuenta alojada en Internet. N
 - 10 lecciones, desbloqueo por precisión, velocidad, errores y resultados guardados.
 - Teclado visual por `KeyboardEvent.code`, evaluación por carácter, guía de dedos y sonido sintetizado con interruptor.
 - Tres opciones iniciales: español latinoamericano, español de España e inglés US. Seis mapas adicionales en el selector.
-- Esquemas ANSI/ISO, referencia ASUS VivoBook X415DA/M415DA, calibración manual y lectura opcional del mapa si el navegador lo permite.
+- Geometría ANSI/ISO independiente del idioma, referencia ASUS VivoBook X415DA/M415DA, calibración manual y lectura opcional del mapa si el navegador lo permite.
 - Interfaz adaptable a pantallas pequeñas, foco visible y movimiento reducido.
 
 ## Estructura
@@ -42,9 +44,9 @@ web/app.js            aplicación y motor de práctica
 web/keyboards.js      mapas, posiciones físicas y dedos
 web/style.css         identidad visual y diseño adaptable
 web/index.html        entrada HTML
- tests/test_api.py    pruebas HTTP con base temporal
- data/                cuentas locales; ignorado por Git
- docs/                decisiones, alcance, pruebas, seguridad y registro
+tests/test_api.py    pruebas HTTP con base temporal
+data/                cuentas locales; ignorado por Git
+docs/                decisiones, alcance, pruebas, seguridad y registro
 ANTIGRAVITY.md        punto de entrada para continuar el proyecto
 AGENTS.md             instrucciones para agentes de desarrollo
 ```
