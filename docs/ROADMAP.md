@@ -50,5 +50,5 @@
 - [x] Verificar despliegue público terminal y acceso sin sesión (estado definitivo en SESIONES.md).
 - [x] Exportación (JSON) y borrado de cuenta desde la interfaz (`/api/account/export` y `/api/account/delete`); recuperación de contraseña aún pendiente.
 - [x] Capas Shift/AltGr, indicador de teclas muertas y fichas de referencia por marca en `web/keyboards.js`.
-- [ ] Elegir y conectar enlace/dominio definitivo sin `chatgpt.site` (ver opciones en SESIONES.md).
+- [x] Elegir y conectar enlace/dominio definitivo sin `chatgpt.site`: desplegado y verificado en **`https://teclea-io.vercel.app`** (ver detalles en SESIONES.md).
 - [ ] Ampliar online: historial, reconexión avanzada, luego matchmaking y escalado WebSocket si se justifica.

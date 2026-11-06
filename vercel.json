@@ -3,8 +3,14 @@
   "version": 2,
   "framework": null,
   "buildCommand": "",
+  "functions": {
+    "api/teclea.mjs": {
+      "includeFiles": "{web,drizzle,cloud}/**"
+    }
+  },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/teclea" },
     { "source": "/(.*)", "destination": "/api/teclea" }
   ]
 }
+

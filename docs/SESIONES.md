@@ -108,3 +108,8 @@ Terminar lo que quedó pendiente tras cortarse por límite de uso, evitar el enl
    - Matías eligió la opción de **Vercel** (`teclea.vercel.app`) para guardar los cupones del Student Pack para un próximo proyecto.
    - Se implementó `api/teclea.mjs` y `vercel.json` junto con `cloud/db-adapter.mjs`, que soporta tanto una base SQLite/libSQL persistente en la nube mediante **Turso** (`TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`, con auto-migración inicial desde `drizzle/`) como fallback inmediato a `node:sqlite` en `/tmp/teclea-vercel.sqlite`.
    - 9 pruebas de integración en `npm test` aprobadas (incluyendo prueba del handler de Vercel) y `npm run build` verificado.
+6. **Despliegue en producción en Vercel (`https://teclea-io.vercel.app`) y prueba en vivo:**
+   - Autenticado el CLI de Vercel con la cuenta `vigneauuu` (equipo `matiu3`, plan Hobby).
+   - Creado y desplegado el proyecto `matiu3/teclea` con `.vercelignore` y `includeFiles: "{web,drizzle,cloud}/**"`.
+   - Asignado el dominio público **`https://teclea-io.vercel.app`** al proyecto (`vercel domains add teclea-io.vercel.app teclea`).
+   - Ejecutada y aprobada `node scripts/smoke-live.mjs https://teclea-io.vercel.app`: página anónima `200 OK`, registro de dos cuentas, cookies `HttpOnly; Secure`, guardado de tutorial y lección 1 de Solo, aislamiento de cuentas, duelo 1v1 con ganador compartido y borrado automático de las cuentas de prueba al finalizar.

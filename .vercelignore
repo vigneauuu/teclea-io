@@ -1,0 +1,15 @@
+node_modules
+dist
+.next
+.vinext
+.wrangler
+.sites-runtime
+.openai
+data
+outputs
+tests
+__pycache__
+server.py
+iniciar.sh
+docs
+*.png

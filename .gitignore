@@ -45,6 +45,7 @@ yarn-error.log*
 # Checkout-local tool state
 /.wrangler/
 /.sites-runtime/
+/.vercel/
 
 # Workspace scaffolding and publication archives
 /.agents/
@@ -58,3 +59,4 @@ yarn-error.log*
 /docs/duelo-verificado.png
 /docs/teclea-publica.png
 /docs/teclea-modos.png
+.vercel

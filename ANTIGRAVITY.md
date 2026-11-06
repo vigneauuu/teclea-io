@@ -10,7 +10,8 @@ El servicio puede ser público; **el código de GitHub sigue privado**. La instr
 
 - Carpeta: `/home/matias/Proyectos/teclario` (se conserva ruta/historial).
 - GitHub privado: `https://github.com/vigneauuu/teclario`.
-- Sitio: `https://teclea.beigebadge5.chatgpt.site` (ver estado definitivo en docs/SESIONES.md).
+- Sitio principal (Vercel): **`https://teclea-io.vercel.app`** (proyecto `matiu3/teclea`, también accesible en `https://teclea-tau.vercel.app`).
+- Sitio secundario (Worker D1): `https://teclea.beigebadge5.chatgpt.site` (ver estado definitivo en docs/SESIONES.md).
 - Sites ID: copiar literalmente de `.openai/hosting.json`; ya está registrado. **No crear otro sitio.**
 - Registro como primera pantalla; no hay acceso de visitante a los modos.
 - Tutorial de cuatro pasos con elección/calibración del teclado, postura/manos y práctica inicial; estado guardado por cuenta.
@@ -53,7 +54,7 @@ El polling del rival es aproximadamente 1 s; envío de pulsaciones agrupadas ~15
 1. [x] Verificado acceso público y prueba de humo completa (`scripts/smoke-live.mjs`) sobre el sitio alojado.
 2. [x] Añadidas capas `Shift` y `AltGr`, indicador de teclas muertas y fichas orientativas por marca en `web/keyboards.js` y `web/app.js`.
 3. [x] Añadida exportación (JSON) y eliminación de cuenta con borrado en cascada (`/api/account/export`, `/api/account/delete`).
-4. [x] Configurado soporte completo para despliegue en **Vercel** (`vercel.json`, `api/teclea.mjs`, `cloud/vercel-entry.mjs`, `cloud/db-adapter.mjs` con soporte para Turso/libSQL persistente y fallback `node:sqlite`), por elección de Matías (`teclea.vercel.app`) para reservar sus cupones del Student Pack para futuros proyectos. Falta únicamente autenticar Vercel o hacer `git push` e importar en `vercel.com/new`.
+4. [x] Desplegado en producción en **Vercel** bajo **`https://teclea-io.vercel.app`** (`vercel.json`, `api/teclea.mjs`, `cloud/vercel-entry.mjs`, `cloud/db-adapter.mjs`) y verificado con `node scripts/smoke-live.mjs https://teclea-io.vercel.app` (200 OK, registro, progreso, duelo 1v1 y borrado de cuentas de prueba). Para persistencia permanente cuando la instancia serverless se apague en frío, basta con añadir `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN` en el proyecto `matiu3/teclea`.
 5. Adaptar ejercicios por posición para QWERTZ/AZERTY/Dvorak/Colemak; el curso inicial sigue siendo QWERTY/español.
 6. Completar fotografías propias/licenciadas de modelos físicos y mejorar online con historial de partidas y matchmaking.
 

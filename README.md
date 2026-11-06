@@ -4,7 +4,7 @@
 
 Escuela de mecanografía en español. Antes llamada Teclario; el repositorio conserva ese nombre para mantener su historial.
 
-Sitio público: **https://teclea.beigebadge5.chatgpt.site**. Cualquier persona puede abrir el enlace y crear su cuenta con usuario único y contraseña. El código continúa en [GitHub privado](https://github.com/vigneauuu/teclario).
+Sitio público principal (Vercel): **https://teclea-io.vercel.app** (también en `https://teclea-tau.vercel.app` y en el espejo Worker `https://teclea.beigebadge5.chatgpt.site`). Cualquier persona puede abrir el enlace y crear su cuenta con usuario único y contraseña. El código continúa en [GitHub privado](https://github.com/vigneauuu/teclario).
 
 > `Teclea.io` es el nombre de la aplicación. El dominio `teclea.io` no se ha comprado ni conectado; su disponibilidad registral no está confirmada. El enlace anterior es el alojamiento del proyecto.
 
