@@ -13,6 +13,7 @@ const security = {
 const staticMap = {
   '/': ['web/index.html', 'text/html; charset=utf-8'],
   '/app.js': ['web/app.js', 'text/javascript; charset=utf-8'],
+  '/speed.js': ['web/speed.js', 'text/javascript; charset=utf-8'],
   '/online.js': ['web/online.js', 'text/javascript; charset=utf-8'],
   '/keyboards.js': ['web/keyboards.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['web/style.css', 'text/css; charset=utf-8'],

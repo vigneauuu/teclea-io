@@ -13,14 +13,14 @@ El servicio puede ser público; **el código de GitHub sigue privado**. La instr
 - Sitio principal (Vercel): **`https://teclea-io.vercel.app`** (proyecto `matiu3/teclea`, también accesible en `https://teclea-tau.vercel.app`).
 - Sitio secundario (Worker D1): `https://teclea.beigebadge5.chatgpt.site` (ver estado definitivo en docs/SESIONES.md).
 - Sites ID: copiar literalmente de `.openai/hosting.json`; ya está registrado. **No crear otro sitio.**
-- Registro/login más grande como primera pantalla; foco automático en el campo de usuario.
-- Al iniciar sesión por primera vez, entra directo a **Elige tu teclado** (`keyboardChosen`), con tarjetas gráficas grandes (Español Latam ISO, Español Latam ANSI, Español España ISO, Inglés US ANSI + buscador por marca/modelo y calibración por capa) y botón/atajo **Enter ↵** para confirmar.
-- Una vez elegido el teclado, la pantalla principal presenta dos grandes modos: **Mecanografía** y **Jugar** (duelos 1v1).
+- Pantalla de acceso con pestañas Crear cuenta / Iniciar sesión, placeholder genérico (`ej: ana_teclas`), contraseña accesible desde **4 caracteres** con botón Ver/Ocultar y **Modo invitado** para probar sin registro (con migración automática del progreso local al crear cuenta).
+- Inicio con **3 modos principales**: **Mecanografía** (18 clases en 7 unidades), **Test de Velocidad** (`web/speed.js`: `15s/30s/60s/25/50 pal.`, Español/Tildes/Código, gráfica SVG de PPM y récords) y **Duelo 1v1** (`web/online.js`: 12 textos en español, enlace `?sala=` con auto-ingreso, escritura directa sin textarea visible, copiar código/enlace y revancha).
+- Tema **Claro** (crema/verde bosque/lima por defecto) y **Oscuro** (`[data-theme="dark"]`), botón para mostrar/ocultar manos, síntesis de sonido **Suave / Mecánico / Silencio**, notificaciones flotantes sin saltos de diseño y modal `<dialog>` accesible para eliminar cuenta.
 - **Mecanografía:** curso completo de principio a fin con **18 clases progresivas en 7 unidades** (1: Fila guía `F J D K S L A Ñ G H`; 2: Fila superior `QWERTY`; 3: Fila inferior `ZXCVBNM`; 4: Mayúsculas con Shift cruzado y puntuación; 5: Tildes/acentos `á é í ó ú` y `¿? ¡!`; 6: Números `0-9` y símbolos; 7: Párrafos largos completos).
-- **Manos translúcidas superpuestas sobre el teclado (`#hands-overlay`):** silueta SVG semitransparente encima del teclado que mantiene ambos índices anclados en F y J y estira dinámicamente el dedo exacto (y el dedo del `Shift` contrario cuando toca mayúscula o signo, o primero la tecla muerta `´` y luego la vocal cuando lleva tilde) hacia la coordenada real de la tecla que toca apretar.
+- **Manos translúcidas superpuestas sobre el teclado (`#hands-wrapper`):** silueta SVG semitransparente encima del teclado que adapta dinámicamente cada dedo, `Shift` contrario y `AltGr` (`hand-alt-right`) sobre la coordenada real de la tecla objetivo.
 - **Cero mouse en práctica:** foco automático al abrir la clase o al pulsar cualquier tecla; `Tab` reinicia la clase al instante; al terminar la clase basta con pulsar **`Enter ↵`** para pasar a la siguiente (o repetir si no alcanzó la precisión meta).
 - Online: salas privadas por código/enlace, máximo dos personas, ambos listos, cuenta atrás de 3 s, validación de caracteres/orden en servidor, reintentos idempotentes, ganador compartido, abandono y límite de 120 s. Sin bots, ranking ni matchmaking.
-- Cuentas y estado en D1 alojada; la laptop no sirve tráfico público.
+- Cuentas y estado en Turso Cloud (en Vercel) y compatible con D1 alojada; la laptop no sirve tráfico público.
 - Catálogo inicial de nueve mapas orientativos; NO cubre todos los notebooks ni combinaciones de teclas.
 
 ## Arquitectura y ejecución

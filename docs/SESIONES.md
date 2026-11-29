@@ -181,3 +181,31 @@ Rediseñar la experiencia general:
   - `npm test` (9/9 pasando), `npm run build`, despliegue en producción en `https://teclea-io.vercel.app`, prueba de humo en vivo `scripts/smoke-live.mjs` y sincronización con GitHub (`origin/main`).
 
 
+## 2026-11-29 · Octavo bloque: Pulido integral v3 (Modo Invitado, Test de Velocidad, Tema Oscuro, Duelo 1v1 y correcciones de fondo)
+
+### Solicitud
+
+Dejar **Teclea.io** terminado, limpio, útil y entretenido en todos los ámbitos para presentarlo como proyecto insignia de portafolio: corregir placeholder personal en el login, relajar el largo mínimo de contraseña acorde al contexto, eliminar fricción de entrada y arreglar detalles rotos o incompletos.
+
+### Cambios implementados
+
+- **Autenticación y Modo Invitado (`cloud/api.mjs`, `web/app.js`):**
+  - Reemplazado el placeholder personal del usuario por un ejemplo genérico (`ej: ana_teclas`).
+  - Reducido el mínimo de contraseña de 10 a **4 caracteres** (`4–128`) con botón Ver/Ocultar.
+  - Añadido **Modo Invitado** (`Probar sin cuenta`) con persistencia local y migración automática de progreso y preferencias al crear una cuenta.
+  - Soporte real para enlaces de invitación `?sala=CODIGO` (auto-ruteo a Duelo 1v1 al iniciar sesión o registrarse).
+- **Bug crítico de guardado de intentos corregido (`web/app.js`, `cloud/api.mjs`):**
+  - Eliminado el guardado de claves `p_*` dentro de `prefs.custom` (que disparaba HTTP 400 `'Símbolo inválido.'` al exceder 8 caracteres); ahora se persiste directamente mediante `/api/attempt` y el backend filtra cualquier clave `p_*` heredada.
+- **Nuevo módulo Test de Velocidad / Modo Libre (`web/speed.js`, `cloud/vercel-entry.mjs`, `worker/index.ts`):**
+  - Modos `15s`, `30s`, `60s`, `25 pal.` y `50 pal.` con corpus **Español**, **Tildes y signos** y **Código (JS/Python)**.
+  - Scroll automático sin saltos, soporte de teclas muertas (`compositionend`), métricas en vivo, récords personales persistidos en `freeStats` y **gráfica SVG de PPM + errores** compatible con CSP estricta (`style-src 'self'`).
+- **Mejoras en Mecanografía, Teclado y Duelo 1v1 (`web/app.js`, `web/online.js`, `cloud/race.mjs`, `web/style.css`):**
+  - Expandido `RACE_TEXTS` de 3 a **12 textos en español** con tildes correctas; reemplazo del `<textarea>` visible en duelos por escritura directa, soporte de `compositionend`, resaltado del teclado en vivo, botones separados **Copiar código** / **Copiar enlace** y revancha (**Nueva sala 1v1**).
+  - Corrección de `AltGr` en manos vectoriales (`hand-alt-right`), toggle **Manos: Sí/No**, selector de sonido **Suave / Mecánico / Silencio**, probador de teclas físicas en *Mi teclado*, tema **Claro / Oscuro** (`[data-theme="dark"]`), notificaciones flotantes (`#toast-root`) y modal `<dialog>` nativo para eliminar cuenta en lugar de `window.prompt()`.
+  - Reescritura completa de `web/style.css` eliminando todo CSS muerto y asegurando salto de línea exclusivamente por palabra completa en las zonas de escritura.
+
+### Verificación
+
+- `npm test`: 9/9 pruebas de integración aprobadas (incluyendo validación de contraseña de 4 caracteres, `freeStats`, filtrado `p_*`, `/speed.js` y ausencia de usuarios personales en assets).
+- `npm run build`: compilación limpia de `vinext`.
+- Inspección visual en navegador sobre todas las vistas (Auth, Modo Invitado, Hub 3 tarjetas, Tema Oscuro, Teclado, Mecanografía con manos SVG y errores en rojo, Test de Velocidad hasta gráfica SVG final, Duelo 1v1 y modal de eliminación): 0 errores de consola y 0 violaciones CSP.

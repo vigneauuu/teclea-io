@@ -12,11 +12,11 @@ Sitio público principal (Vercel): **https://teclea-io.vercel.app** (también en
 
 ## Los tres modos
 
-- **Tutorial:** elegir distribución/geometría, calibrar símbolos, colocar las manos y completar una pequeña práctica. El paso y su finalización quedan guardados.
-- **Solo:** diez lecciones, precisión objetivo, desbloqueo secuencial y resultados guardados por cuenta.
-- **Online:** crear una sala, compartir enlace/código, unirse desde otro equipo, marcar ambos «Estoy listo» y competir con el mismo texto. Salida tras tres segundos, avance validado en servidor y resultado compartido.
+- **Mecanografía (18 clases en 7 unidades):** selector visual de teclado (ISO/ANSI, capas Base/Shift/AltGr y calibración tecla a tecla), manos vectoriales translúcidas superpuestas en tiempo real, sonido suave o mecánico, precisión objetivo y desbloqueo secuencial.
+- **Test de Velocidad (Modo Libre):** pruebas rápidas de `15s`, `30s`, `60s`, `25` o `50` palabras con corpus en **Español**, **Tildes y signos** y **Código (JS/Python)**, récords personales y gráfica SVG de PPM al terminar.
+- **Duelo 1v1 Online:** salas privadas por código de 6 caracteres o enlace directo (`?sala=CODIGO`), confirmación mutua, cuenta atrás de 3 s, 12 textos en español con tildes, avance validado en servidor y opción de revancha inmediata.
 
-Las cuentas y el progreso del sitio viven en una base alojada Cloudflare D1. No dependen de que el notebook del creador esté encendido. El usuario se identifica por un alias, sin correo obligatorio. No existe recuperación de contraseña todavía.
+También se puede **probar sin cuenta (modo invitado)** guardando el avance en el navegador y migrándolo automáticamente al crear una cuenta (usuario + contraseña desde 4 caracteres). Las cuentas registradas en Vercel persisten en **Turso Cloud** (libSQL/SQLite), y el código continúa compatible con Cloudflare Worker + D1. No existe recuperación de contraseña todavía.
 
 ## Catálogo: alcance real
 
