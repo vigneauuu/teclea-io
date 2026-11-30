@@ -31,7 +31,7 @@ export function applyEvents(player, text, events, elapsed) {
     if (event.key === 'Backspace') {
       next.position = Math.max(0, next.position - 1);
     } else if ([...event.key].length === 1) {
-      if (event.key === text[next.position]) next.position++;
+      if (event.key === text[next.position] && event.mistake !== true) next.position++;
       else next.errors++;
     } else {
       throw new Error('La tecla no es un carácter válido.');

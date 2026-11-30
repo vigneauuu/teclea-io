@@ -19,7 +19,7 @@ El servicio puede ser público; **el código de GitHub sigue privado**. La instr
 - **Mecanografía:** curso completo de principio a fin con **18 clases progresivas en 7 unidades** (1: Fila guía `F J D K S L A Ñ G H`; 2: Fila superior `QWERTY`; 3: Fila inferior `ZXCVBNM`; 4: Mayúsculas con Shift cruzado y puntuación; 5: Tildes/acentos `á é í ó ú` y `¿? ¡!`; 6: Números `0-9` y símbolos; 7: Párrafos largos completos).
 - **Manos translúcidas superpuestas sobre el teclado (`#hands-wrapper`):** silueta SVG semitransparente encima del teclado que adapta dinámicamente cada dedo, `Shift` contrario y `AltGr` (`hand-alt-right`) sobre la coordenada real de la tecla objetivo.
 - **Cero mouse en práctica:** foco automático al abrir la clase o al pulsar cualquier tecla; `Tab` reinicia la clase al instante; al terminar la clase basta con pulsar **`Enter ↵`** para pasar a la siguiente (o repetir si no alcanzó la precisión meta).
-- Online: salas privadas por código/enlace, máximo dos personas, ambos listos, cuenta atrás de 3 s, validación de caracteres/orden en servidor, reintentos idempotentes, ganador compartido, abandono y límite de 120 s. Sin bots, ranking ni matchmaking.
+- Online: salas privadas por código/enlace, máximo dos personas, ambos listos, cuenta regresiva 3–2–1 y señal «¡YA!» en la arena, carriles con avance y diferencia en caracteres, teclado de Mecanografía con manos según preferencias y errores visibles que se corrigen con retroceso. El servidor valida el avance y el resultado compartido. Límite de carrera de 120 s.
 - Cuentas y estado en Turso Cloud (en Vercel) y compatible con D1 alojada; la laptop no sirve tráfico público.
 - Catálogo inicial de nueve mapas orientativos; NO cubre todos los notebooks ni combinaciones de teclas.
 

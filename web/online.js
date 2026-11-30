@@ -5,6 +5,7 @@ export function createOnline({
   formatTypingHtml,
   keyboard,
   syncKeyboardVisuals,
+  showHands,
   notify,
   tone,
   isLoggedIn,
@@ -23,6 +24,13 @@ export function createOnline({
   let offset = 0;
   let localPosition = 0;
   let localErrors = 0;
+  let wrongKeys = [];
+  let clockSample = Infinity;
+  let clockSynced = false;
+  let pollBusy = false;
+  let renderedRacers = '';
+  let renderedText = '';
+  let renderedKey = null;
   let composingDead = false;
   let joinCode = (new URL(location.href).searchParams.get('sala') || '').trim().toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 6);
   let rerender = () => {};
@@ -30,11 +38,31 @@ export function createOnline({
   const you = () => room?.players.find(p => p.you);
   const now = () => Date.now() + offset;
 
-  function adopt(value) {
+  function adopt(value, sentAt = Date.now()) {
+    const newRoom = room?.code !== value.code;
+    if (!newRoom && (
+      (room.ended && !value.ended) || (room.starts && !value.starts) ||
+      value.players.some(player => room.players.some(old => old.username === player.username && old.seq > player.seq))
+    )) return;
+    if (newRoom) {
+      wrongKeys = [];
+      clockSample = Infinity;
+      clockSynced = false;
+      renderedRacers = '';
+      renderedText = '';
+      renderedKey = null;
+    }
     room = value;
     sessionStorage.setItem('teclea-room', room.code);
-    offset = room.now - Date.now();
+    const receivedAt = Date.now();
+    const latency = receivedAt - sentAt;
+    if (!clockSynced || (!room.starts && latency < clockSample)) {
+      offset = room.now - (sentAt + receivedAt) / 2;
+      clockSample = latency;
+      clockSynced = true;
+    }
     const me = you();
+    if (me) queue = queue.filter(event => event.seq > me.seq);
     if (!busy && queue.length === 0 && me) {
       seq = me.seq;
       localPosition = me.position;
@@ -42,6 +70,7 @@ export function createOnline({
     }
     if (room.ended && me) {
       queue = [];
+      wrongKeys = [];
       localPosition = me.position;
       localErrors = me.errors;
       clearInterval(timer);
@@ -135,6 +164,9 @@ export function createOnline({
         </div>
         <span id="race-clock" class="race-clock">Esperando</span>
       </div>
+      <div class="race-track-heading">
+        <b>Pista de carrera</b><span id="race-gap" class="race-gap">Esperando a tu rival</span>
+      </div>
       <div id="racers" class="racers"></div>
       <div id="ready-row" class="ready-row">
         <button type="button" class="button dark btn-lg" id="ready" data-online="ready">Estoy listo ✓</button>
@@ -142,15 +174,21 @@ export function createOnline({
       </div>
       <div class="typing-zone race-typing-zone" id="race-zone">
         <p id="race-text" class="target race-text" aria-label="Texto del duelo"></p>
+        <div id="race-start" class="race-start" role="status" aria-atomic="true" hidden>
+          <span id="race-start-caption"></span><strong id="race-start-number"></strong>
+        </div>
         <label class="sr-only" for="race-input">Escribe el texto del duelo</label>
-        <textarea id="race-input" class="hidden-live-input" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" disabled></textarea>
+        <textarea id="race-input" class="hidden-live-input" rows="1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" disabled></textarea>
       </div>
       <div class="speed-footer-hint">
-        <span id="race-tip">Cuando termine la cuenta regresiva, escribe directo aquí sin usar el mouse.</span>
+        <span id="race-tip">Toca el texto para abrir tu teclado.</span>
         <span><kbd>⌫</kbd> retroceder · pegar desactivado</span>
       </div>
       <div id="race-result" class="result" role="status" hidden></div>
-      ${keyboard('base', false)}
+      <div class="race-keyboard">
+        <div class="race-keyboard-caption"><b>Teclado de apoyo</b><span id="race-key-hint"></span></div>
+        ${keyboard('base', showHands())}
+      </div>
     </section>`;
   }
 
@@ -178,27 +216,43 @@ export function createOnline({
 
     const racersEl = document.querySelector('#racers');
     if (racersEl) {
-      racersEl.innerHTML =
+      const html =
         room.players
           .map(p => {
             const pos = p.you ? localPosition : p.position;
-            const pct = Math.min(100, Math.round((pos / room.text.length) * 100));
+            const pct = Math.round((pos / room.text.length) * 100);
+            const errors = p.you ? localErrors : p.errors;
+            const accuracy = pos + errors ? Math.round(100 * pos / (pos + errors)) : 100;
+            const elapsed = Math.max(1000, now() - room.starts);
+            const speed = running && p.you ? Math.round(pos / 5 * 60000 / elapsed) : p.wpm;
+            const state = room.ended ? (room.winner === p.username ? 'Ganó' : 'Finalizó') : running ? `${pct} %` : p.ready ? 'Listo' : 'Esperando';
             return `<div class="racer ${p.you ? 'you' : ''} ${room.winner === p.username ? 'winner' : ''}">
               <span class="racer-avatar">${esc(p.username[0].toUpperCase())}</span>
               <div class="racer-main">
                 <div class="racer-head">
                   <b>${esc(p.username)} ${p.you ? '<small>TÚ</small>' : ''}</b>
-                  <span class="racer-stats">${pct}% · ${p.wpm} ppm · ${p.accuracy}%</span>
+                  <span class="racer-stats">${speed} ppm · ${accuracy} % precisión</span>
                 </div>
-                <progress value="${pos}" max="${room.text.length}" aria-label="Avance de ${esc(p.username)}"></progress>
+                <progress class="racer-progress" value="${pos}" max="${room.text.length}" aria-label="Avance de ${esc(p.username)}"></progress>
               </div>
-              <span class="racer-state ${p.ready ? 'is-ready' : ''}">${p.ready ? '✓ Listo' : '○ Esperando'}</span>
+              <span class="racer-state ${p.ready ? 'is-ready' : ''}">${state}</span>
             </div>`;
           })
           .join('') +
         (room.players.length < 2
           ? '<div class="racer waiting"><span class="racer-avatar">?</span><div class="racer-main"><div class="racer-head"><b>Esperando a tu rival</b></div><small class="racer-sub">Comparte el código o enlace de arriba para invitar.</small></div><span class="racer-state">Pendiente</span></div>'
           : '');
+      if (html !== renderedRacers) {
+        racersEl.innerHTML = html;
+        renderedRacers = html;
+      }
+    }
+    const rival = room.players.find(p => !p.you);
+    const gap = document.querySelector('#race-gap');
+    if (gap) {
+      const difference = localPosition - (rival?.position || 0);
+      gap.textContent = room.ended ? 'Meta' : !rival ? 'Esperando a tu rival' : !running ? 'Mismo texto para ambos'
+        : !difference ? 'Van parejos' : `${difference > 0 ? 'Vas adelante' : 'Tu rival va adelante'} · ${Math.abs(difference)} ${Math.abs(difference) === 1 ? 'carácter' : 'caracteres'}`;
     }
 
     const message = room.ended
@@ -216,65 +270,59 @@ export function createOnline({
     const msgEl = document.querySelector('#race-message');
     if (msgEl) msgEl.textContent = message;
 
-    const clockEl = document.querySelector('#race-clock');
-    if (clockEl) {
-      clockEl.textContent = room.ended
-        ? 'Finalizada'
-        : room.starts
-          ? remaining > 0
-            ? `Salida en ${Math.ceil(remaining / 1000)}`
-            : `${Math.ceil(Math.max(0, room.starts + room.duration - now()) / 1000)} s`
-          : 'Esperando';
-      clockEl.classList.toggle('is-countdown', countdown);
-      clockEl.classList.toggle('is-running', running);
-    }
-
+    updateClock();
     const readyRow = document.querySelector('#ready-row');
     const readyBtn = document.querySelector('#ready');
-    if (readyRow) readyRow.hidden = running || room.ended;
+    if (readyRow) readyRow.hidden = !!room.starts || room.ended;
     if (readyBtn) {
       readyBtn.disabled = me.ready || room.ended;
       readyBtn.textContent = me.ready ? '✓ Estás listo' : 'Estoy listo ✓';
     }
 
     const textEl = document.querySelector('#race-text');
-    if (textEl) {
-      textEl.innerHTML = formatTypingHtml
-        ? formatTypingHtml(room.text, localPosition)
-        : [...room.text]
-            .map((c, i) => `<span class="${i < localPosition ? 'typed' : i === localPosition ? 'cursor' : ''}">${esc(c)}</span>`)
-            .join('');
+    const textSignature = JSON.stringify([room.text, localPosition, wrongKeys]);
+    if (textEl && textSignature !== renderedText) {
+      const typed = [...room.text.slice(0, localPosition), ...wrongKeys];
+      textEl.innerHTML = formatTypingHtml(room.text, typed.length, typed, localPosition);
+      renderedText = textSignature;
     }
 
     const zone = document.querySelector('#race-zone');
-    if (zone) zone.classList.toggle('is-locked', !running);
+    zone?.classList.toggle('is-locked', !running);
+    zone?.classList.toggle('has-errors', wrongKeys.length > 0);
 
     const tip = document.querySelector('#race-tip');
     if (tip) {
-      tip.textContent = running
-        ? '¡En marcha! Escribe directo con tu teclado.'
-        : countdown
-          ? 'Cuenta regresiva activa… dedos listos.'
-          : room.ended
-            ? 'Carrera terminada.'
-            : 'Esperando a que ambos marquen «Estoy listo».';
+      tip.textContent = wrongKeys.length
+        ? `Corrige ${wrongKeys.length === 1 ? 'la letra roja' : 'las letras rojas'} con retroceso.`
+        : running ? 'Toca el texto si necesitas abrir el teclado.' : countdown
+          ? 'Puedes tocar el texto para tener listo el teclado.'
+          : room.ended ? 'Carrera terminada.' : 'Esperando a que ambos estén listos.';
     }
 
     const input = document.querySelector('#race-input');
     if (input) {
-      const wasDisabled = input.disabled;
-      input.disabled = !running;
-      if (running && wasDisabled) input.focus({ preventScroll: true });
+      input.disabled = !room.starts || room.ended;
+      const pointer = matchMedia('(pointer: coarse)').matches;
+      const focus = document.activeElement;
+      if (running && !pointer && startPhase !== 'race'
+          && (focus === document.body || focus === readyBtn)) input.focus({ preventScroll: true });
     }
 
-    if (running && localPosition < room.text.length) {
-      syncKeyboardVisuals(room.text[localPosition], composingDead, false);
-    } else {
-      syncKeyboardVisuals(null, false, false);
+    const next = running && !wrongKeys.length ? room.text[localPosition] : null;
+    const keySignature = JSON.stringify([next, composingDead, wrongKeys.length > 0]);
+    if (renderedKey !== keySignature) {
+      const stroke = syncKeyboardVisuals(next, composingDead, showHands());
+      document.querySelectorAll('.race-keyboard [data-code="Backspace"]').forEach(key => key.classList.toggle('next', wrongKeys.length > 0));
+      const hint = document.querySelector('#race-key-hint');
+      if (hint) hint.textContent = wrongKeys.length ? 'Retroceso ⌫' : next
+        ? `${stroke?.shift ? 'Shift + ' : ''}${next === ' ' ? 'Espacio' : next}` : '';
+      renderedKey = keySignature;
     }
+    startPhase = running ? 'race' : '';
 
     const resultEl = document.querySelector('#race-result');
-    if (resultEl && room.ended) {
+    if (resultEl?.hidden && room.ended) {
       resultEl.hidden = false;
       const headline =
         room.winner === me.username
@@ -296,35 +344,60 @@ export function createOnline({
     }
   }
 
+  let startPhase = '';
+
+  function updateClock() {
+    const current = now();
+    const remaining = room.starts ? room.starts - current : 0;
+    const countdown = !room.ended && remaining > 0;
+    const go = !room.ended && !!room.starts && remaining <= 0 && remaining > -950;
+    const clock = document.querySelector('#race-clock');
+    const start = document.querySelector('#race-start');
+    if (!clock || !start) return;
+    const number = countdown ? String(Math.ceil(remaining / 1000)) : go ? '¡YA!' : '';
+    start.hidden = !number;
+    start.classList.toggle('is-go', go);
+    const caption = document.querySelector('#race-start-caption');
+    const numeral = document.querySelector('#race-start-number');
+    const label = countdown ? 'Prepárate' : go ? 'En carrera' : '';
+    if (caption.textContent !== label) caption.textContent = label;
+    if (numeral.textContent !== number) numeral.textContent = number;
+    const time = room.ended ? 'Finalizada' : !room.starts ? 'Esperando' : countdown
+      ? `Salida en ${number}`
+      : `${Math.ceil(Math.max(0, room.starts + room.duration - current) / 1000)} s`;
+    if (clock.textContent !== time) clock.textContent = time;
+    clock.classList.toggle('is-countdown', countdown);
+    clock.classList.toggle('is-running', !!room.starts && !room.ended && !countdown);
+  }
+
   function tick() {
     if (!active || !room || room.ended) return;
-    const clockEl = document.querySelector('#race-clock');
-    if (!clockEl) return;
-    const remaining = room.starts ? Math.max(0, room.starts - now()) : 0;
-    const text = room.starts
-      ? remaining > 0
-        ? `Salida en ${Math.ceil(remaining / 1000)}`
-        : `${Math.ceil(Math.max(0, room.starts + room.duration - now()) / 1000)} s`
-      : 'Esperando';
-    if (clockEl.textContent !== text) clockEl.textContent = text;
-    if (room.starts && remaining <= 0 && document.querySelector('#race-input')?.disabled) {
-      update();
-    }
+    if (room.starts && now() >= room.starts && startPhase !== 'race') update();
+    else updateClock();
   }
 
   function enqueue(key) {
-    if (!room?.starts || now() < room.starts || room.ended) return;
-    queue.push({ seq: ++seq, key });
-    if (key === 'Backspace') {
-      localPosition = Math.max(0, localPosition - 1);
-    } else if (key === room.text[localPosition]) {
-      localPosition++;
-      tone(false);
-    } else {
+    if (!room?.starts || now() < room.starts || room.ended || localPosition === room.text.length) return;
+    if (key === 'Backspace' && wrongKeys.length) {
+      wrongKeys.pop();
+      update();
+      return;
+    }
+    const mistake = key !== 'Backspace' && (wrongKeys.length > 0 || key !== room.text[localPosition]);
+    if (mistake) {
+      if (wrongKeys.length >= Math.min(8, room.text.length - localPosition)) return;
+      wrongKeys.push(key);
       localErrors++;
       tone(true);
       flashMistake();
+    } else if (key === 'Backspace') {
+      if (localPosition === 0) return;
+      localPosition--;
+    } else {
+      localPosition++;
+      tone(false);
     }
+    queue.push({ seq: ++seq, key, ...(mistake ? { mistake: true } : {}) });
     update();
     if (!flushTimer) {
       flushTimer = setTimeout(() => {
@@ -340,26 +413,29 @@ export function createOnline({
     const events = queue.slice(0, 64);
     const code = room.code;
     try {
+      const sentAt = Date.now();
       const data = await api('duels/input', { code, events });
       if (room?.code !== code) return;
       queue = queue.filter(e => e.seq > data.duel.players.find(p => p.you).seq);
       busy = false;
-      adopt(data.duel);
+      adopt(data.duel, sentAt);
     } catch (e) {
+      if (room?.code !== code) return;
       busy = false;
       notify('Reconectando la carrera… ' + e.message, 'warn');
       try {
+        const sentAt = Date.now();
         const data = await api('duels/state?code=' + code);
         if (room?.code !== code) return;
         const ack = data.duel.players.find(p => p.you).seq;
         queue = queue.filter(e => e.seq > ack);
-        adopt(data.duel);
+        adopt(data.duel, sentAt);
       } catch {
         // Next poll retries cleanly without dropping unacknowledged events.
       }
     } finally {
-      busy = false;
-      if (queue.length && !room?.ended && !flushTimer) {
+      if (room?.code === code) busy = false;
+      if (room?.code === code && queue.length && !room.ended && !flushTimer) {
         flushTimer = setTimeout(() => {
           flushTimer = null;
           flush();
@@ -369,20 +445,37 @@ export function createOnline({
   }
 
   async function poll() {
-    if (!active || !room) return;
+    if (!active || !room || room.ended || pollBusy) return;
     const code = room.code;
+    pollBusy = true;
     try {
+      const sentAt = Date.now();
       const data = await api('duels/state?code=' + code);
-      if (room?.code === code) adopt(data.duel);
+      if (room?.code === code && active) adopt(data.duel, sentAt);
     } catch (e) {
-      notify('No se pudo actualizar la sala: ' + e.message, 'error');
+      if (room?.code === code && active) notify('No se pudo actualizar la sala: ' + e.message, 'error');
+    } finally {
+      pollBusy = false;
     }
+  }
+
+  function schedulePoll() {
+    if (!active || !room || room.ended) return;
+    clearTimeout(pollTimer);
+    pollTimer = setTimeout(async () => {
+      await poll();
+      schedulePoll();
+    }, !room.starts && you()?.ready ? 360 : 850);
   }
 
   function mount() {
     stop();
     active = true;
     if (!isLoggedIn()) return;
+    renderedRacers = '';
+    renderedText = '';
+    renderedKey = null;
+    startPhase = '';
 
     document.querySelector('#join-form')?.addEventListener('submit', e => {
       e.preventDefault();
@@ -398,22 +491,29 @@ export function createOnline({
 
     const input = document.querySelector('#race-input');
     const zone = document.querySelector('#race-zone');
-    zone?.addEventListener('click', () => {
-      if (input && !input.disabled) input.focus({ preventScroll: true });
-    });
+    const marker = '\u200b';
+    function resetInput() {
+      input.value = marker;
+      input.setSelectionRange(marker.length, marker.length);
+    }
+    if (input) resetInput();
+    const focusInput = () => { if (input && !input.disabled) input.focus({ preventScroll: true }); };
+    zone?.addEventListener('click', focusInput);
+    document.querySelector('.race-keyboard')?.addEventListener('click', focusInput);
 
     input?.addEventListener('paste', e => {
       e.preventDefault();
       notify('En los duelos se escribe tecla a tecla.', 'warn');
     });
+    input?.addEventListener('drop', e => e.preventDefault());
     input?.addEventListener('compositionstart', () => {
       composingDead = true;
       update();
     });
     input?.addEventListener('compositionend', () => {
       composingDead = false;
-      const val = input.value;
-      input.value = '';
+      const val = input.value.replaceAll(marker, '');
+      resetInput();
       for (const c of val.normalize('NFC')) enqueue(c);
     });
     input?.addEventListener('keydown', e => {
@@ -429,17 +529,22 @@ export function createOnline({
     });
     input?.addEventListener('input', e => {
       if (e.isComposing) return;
+      if (e.inputType === 'deleteContentBackward') {
+        resetInput();
+        enqueue('Backspace');
+        return;
+      }
       composingDead = false;
-      const value = input.value;
-      input.value = '';
+      const value = input.value.replaceAll(marker, '');
+      resetInput();
       for (const c of value.normalize('NFC')) enqueue(c);
     });
 
     if (room) {
       update();
       if (!room.ended) {
-        timer = setInterval(tick, 180);
-        pollTimer = setInterval(poll, 1000);
+        timer = setInterval(tick, 70);
+        schedulePoll();
       }
     }
   }
@@ -447,7 +552,9 @@ export function createOnline({
   function handleGlobalKey(e) {
     if (!active || !room || room.ended) return false;
     const input = document.querySelector('#race-input');
-    if (input && !input.disabled && document.activeElement !== input && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (input && !input.disabled && document.activeElement !== input && !e.ctrlKey && !e.metaKey && !e.altKey
+        && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Dead')
+        && !e.target?.closest('button, a, input, select, textarea')) {
       input.focus({ preventScroll: true });
     }
     return false;
@@ -465,10 +572,11 @@ export function createOnline({
   async function join(code, resuming = false) {
     try {
       const cleaned = String(code || '').trim().toUpperCase();
+      const sentAt = Date.now();
       const d = await api('duels/join', { code: cleaned });
       queue = [];
       busy = false;
-      adopt(d.duel);
+      adopt(d.duel, sentAt);
       seq = you().seq;
       localPosition = you().position;
       joinCode = '';
@@ -490,18 +598,24 @@ export function createOnline({
         return;
       }
       if (name === 'create') {
+        const sentAt = Date.now();
         const data = await api('duels/create', {});
         queue = [];
         busy = false;
-        adopt(data.duel);
+        adopt(data.duel, sentAt);
         seq = you().seq;
         localPosition = you().position;
         rerender();
         return;
       }
       if (name === 'ready' && room) {
+        const sentAt = Date.now();
         const d = await api('duels/ready', { code: room.code });
-        adopt(d.duel);
+        if (room?.code === d.duel.code) {
+          adopt(d.duel, sentAt);
+          clearTimeout(pollTimer);
+          schedulePoll();
+        }
         return;
       }
       if (name === 'rematch') {
@@ -512,8 +626,9 @@ export function createOnline({
         queue = [];
         busy = false;
         stop();
+        const sentAt = Date.now();
         const data = await api('duels/create', {});
-        adopt(data.duel);
+        adopt(data.duel, sentAt);
         seq = you().seq;
         localPosition = you().position;
         rerender();

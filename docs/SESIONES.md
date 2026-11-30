@@ -209,3 +209,11 @@ Dejar **Teclea.io** terminado, limpio, útil y entretenido en todos los ámbitos
 - `npm test`: 9/9 pruebas de integración aprobadas (incluyendo validación de contraseña de 4 caracteres, `freeStats`, filtrado `p_*`, `/speed.js` y ausencia de usuarios personales en assets).
 - `npm run build`: compilación limpia de `vinext`.
 - Inspección visual en navegador sobre todas las vistas (Auth, Modo Invitado, Hub 3 tarjetas, Tema Oscuro, Teclado, Mecanografía con manos SVG y errores en rojo, Test de Velocidad hasta gráfica SVG final, Duelo 1v1 y modal de eliminación): 0 errores de consola y 0 violaciones CSP.
+
+## 2026-11-30 · Duelo 1v1
+
+- La cuenta regresiva 3–2–1 y la señal «¡YA!» se dibujan sobre la arena con el reloj compartido del servidor. En móvil la señal queda visible aunque el texto esté más abajo.
+- Los dos carriles muestran el avance, la velocidad y la precisión de cada jugador. La diferencia de caracteres permite ver quién va adelante.
+- El texto usa el mismo marcado de corrección que Mecanografía. Los errores quedan visibles en rojo y se borran individualmente con retroceso. El servidor conserva el avance correcto y el conteo de errores.
+- El duelo comparte el teclado por distribución, el resaltado de modificadores y la opción de manos de Mecanografía. En pantallas táctiles, tocar el texto activa el teclado del dispositivo.
+- Verificado con las pruebas cloud, el build y una carrera completa con dos navegadores sobre SQLite aislado, con entrada de escritorio y móvil emulado.

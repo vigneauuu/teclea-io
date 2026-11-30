@@ -222,6 +222,25 @@ test('out-of-order, impossible and oversized input cannot claim a win', async t 
   assert.equal(state.players.find(p => !p.you).position, 0);
 });
 
+test('buffered typos count as errors even when a later key matches the next character', async t => {
+  const f = setup(t);
+  const { a, b, code } = await roomPair(f);
+  await a.req('duels/ready', { code });
+  const ready = await b.req('duels/ready', { code });
+  const key = ready.data.duel.text[0];
+  f.advance(5000);
+  const reply = await a.req('duels/input', { code, events: [
+    { seq: 1, key: '§', mistake: true },
+    { seq: 2, key, mistake: true },
+    { seq: 3, key }
+  ] });
+  assert.equal(reply.status, 200);
+  const player = reply.data.duel.players.find(p => p.you);
+  assert.equal(player.position, 1);
+  assert.equal(player.errors, 2);
+  assert.equal(player.seq, 3);
+});
+
 test('leaving forfeits, ended rooms permit new duels and timeouts are shared', async t => {
   const f = setup(t),
     { a, b, code } = await roomPair(f);

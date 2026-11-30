@@ -522,7 +522,7 @@ function syncKeyboardVisuals(nextChar, isComposing = false, withHands = true) {
   return stroke;
 }
 
-function formatTypingHtml(text, pos, typedArr = null) {
+function formatTypingHtml(text, pos, typedArr = null, wrongFrom = Infinity) {
   const chars = [...text];
   let out = '';
   let inWord = false;
@@ -536,8 +536,8 @@ function formatTypingHtml(text, pos, typedArr = null) {
       }
       if (i < pos) {
         const typed = typedArr ? typedArr[i] : c;
-        const ok = typed === c;
-        out += `<span class="sp ${ok ? 'typed' : 'wrong'}">${ok ? ' ' : esc(typed)}</span>`;
+        const ok = typed === c && i < wrongFrom;
+          out += `<span class="sp ${ok ? 'typed' : 'wrong'}">${ok ? ' ' : esc(typed === ' ' ? '␣' : typed)}</span>`;
       } else {
         out += `<span class="sp ${i === pos ? 'cursor' : ''}"> </span>`;
       }
@@ -548,7 +548,7 @@ function formatTypingHtml(text, pos, typedArr = null) {
       }
       if (i < pos) {
         const typed = typedArr ? typedArr[i] : c;
-        const ok = typed === c;
+        const ok = typed === c && i < wrongFrom;
         const shown = ok ? c : typed === ' ' ? '␣' : typed;
         out += `<span class="${ok ? 'typed' : 'wrong'}">${esc(shown)}</span>`;
       } else {
@@ -566,6 +566,7 @@ const online = createOnline({
   formatTypingHtml,
   keyboard,
   syncKeyboardVisuals,
+  showHands: () => prefs.showHands,
   notify,
   tone,
   isLoggedIn,
