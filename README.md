@@ -26,11 +26,12 @@ Escuela interactiva de mecanografía en español pensada para teclado físico de
 
 Cero dependencias de producción sobre **Node.js 22+**, desplegado en **Vercel + Turso**:
 
-- `web/`: interfaz modular en JavaScript ES (`app.js`, `auth.js`, `lessons.js`, `keyboard-ui.js`, `speed.js`, `online.js`, `progress.js`, `mobile-notice.js`, `dom.js`, `metrics.js`, `keyboards.js`) + `style.css` + `hands.svg`.
+- `web/`: interfaz modular en JavaScript ES (`app.js`, `auth.js`, `lessons.js`, `keyboard-ui.js`, `speed.js`, `online.js`, `progress.js`, `mobile-notice.js`, `dom.js`, `metrics.js`, `keyboards.js`), hojas de estilo separadas (`web/styles/`: `tokens.css`, `base.css`, `components.css`, `pages.css` con 3 breakpoints: `1024px`, `768px`, `560px`), tipografías autoalojadas en `web/fonts/` (`Inter Variable` y `JetBrains Mono Variable`, SIL OFL 1.1) y `hands.svg`.
 - `cloud/`: API (`api.mjs`), criptografía (`security.mjs`), reglas de duelos (`race.mjs`), adaptador Turso/`node:sqlite` (`db-adapter.mjs`) y entrada Vercel (`vercel-entry.mjs`).
 - `api/teclea.mjs`: función serverless de Vercel.
 - `drizzle/`: migraciones SQL aplicadas automáticamente al iniciar la base de datos.
-- `docs/`: documentación técnica ([API](docs/API.md), [Seguridad](docs/SEGURIDAD.md), [Catálogo](docs/CATALOGO.md), [Despliegue](docs/DESPLIEGUE.md), [Hoja de ruta](docs/ROADMAP.md), [Historial](docs/SESIONES.md)).
+- `tests/`: pruebas end-to-end con Playwright (`tests/e2e.spec.mjs`).
+- `docs/`: documentación técnica ([API](docs/API.md), [Seguridad](docs/SEGURIDAD.md), [Catálogo](docs/CATALOGO.md), [Despliegue](docs/DESPLIEGUE.md), [Fuentes](docs/FUENTES.md), [Hoja de ruta](docs/ROADMAP.md), [Historial](docs/SESIONES.md)).
 
 ## Cómo correrlo en local
 
@@ -49,19 +50,24 @@ Abre `http://127.0.0.1:8766`. Sin variables de Turso definidas, crea y usa autom
 npm run lint
 npm test
 npm run build
+npm run test:e2e
 ```
 
-- **Lint (`eslint`):** valida `api/`, `cloud/`, `web/` y `scripts/`.
-- **Tests (`node:test`):** 17 pruebas cubriendo funciones puras (WPM, precisión, desbloqueo de lecciones, escape XSS, gráfica SVG), autenticación (`8–128` caracteres, cookies seguras, CSRF/Origin, rate limiting), recuperación/cambio/borrado de cuenta con contraseña, duelos 1v1 (capacidad 2, secuencia, typos, abandono, timeout, límites de polling y purga de salas) y cabeceras HTTP en todas las respuestas.
+- **Lint (`eslint`):** valida `api/`, `cloud/`, `web/`, `scripts/`, `tests/` y `playwright.config.mjs`.
+- **Tests unitarios y de API (`node:test`):** 17 pruebas cubriendo funciones puras (WPM, precisión, desbloqueo de lecciones, escape XSS, gráfica SVG), autenticación (`8–128` caracteres, cookies seguras, CSRF/Origin, rate limiting), recuperación/cambio/borrado de cuenta con contraseña, duelos 1v1 (capacidad 2, secuencia, typos, abandono, timeout, límites de polling y purga de salas), fuentes `woff2` y cabeceras HTTP en todas las respuestas.
+- **Tests end-to-end (`playwright`):** flujo completo contra el servidor local en navegador real — verificación de fuentes autoalojadas, validación de contraseña, registro con código de recuperación, cambio de tema oscuro, completar Clase 1 con gráfica de PPM, duelo 1v1 sincronizado entre dos contextos de navegador independientes y pantalla móvil táctil (`390×844`) con enlace `?sala=CODIGO`.
 - **Build (`scripts/verify-build.mjs`):** verifica assets mapeados, lecciones JSON, migraciones SQL y sintaxis de todos los módulos.
-- **CI:** automatizado en `.github/workflows/ci.yml`.
-- **Navegador:** verificado en escritorio (`1280×800`) y móvil táctil (`390×844`), incluyendo `?sala=CODIGO` y contraste claro/oscuro.
+- **CI:** todo lo anterior corre automáticamente en cada push/PR en `.github/workflows/ci.yml`.
 
 ## Decisiones técnicas
 
-- **JS nativo sin framework:** en mecanografía importa minimizar la latencia entre pulsación y respuesta visual/sonora. Usar módulos ES directos, CSS con variables de diseño y una función única de renderizado con escape obligatorio (`renderHtml` en `web/dom.js`) evita bundles pesados y simplifica el mantenimiento bajo una CSP estricta (`script-src 'self'; style-src 'self'`).
+- **JS nativo sin framework y tipografías locales:** en mecanografía importa minimizar la latencia entre pulsación y respuesta visual/sonora. Usar módulos ES directos, CSS modular con variables de diseño, fuentes `.woff2` autoalojadas (`font-src 'self'`) y una función única de renderizado con escape obligatorio (`renderHtml` en `web/dom.js`) evita bundles pesados y mantiene una CSP estricta sin CDNs externos.
 - **`scrypt` para contraseñas:** utiliza `node:crypto` nativo (`N=16384`, `r=8`, `p=5`, sal de 128 bits, perfil OWASP de 16 MiB) para mantener resistencia a fuerza bruta dentro del presupuesto de memoria de funciones serverless, junto con sesiones opacas (solo digest SHA-256 en BD) y CSRF por sesión.
 - **Polling HTTP en duelos 1v1:** el cliente agrupa pulsaciones cada ~150 ms y consulta el estado cada ~1 s, mientras el servidor valida secuencia, reloj de salida y ganador. Evita operar infraestructura dedicada de WebSockets en serverless y se protege con límites de frecuencia por sala y limpieza automática de salas vencidas para controlar el uso de Turso.
+
+## Cómo lo construí
+
+Este proyecto fue desarrollado con apoyo de asistentes de IA (por eso el repositorio incluye guías de trabajo en [AGENTS.md](AGENTS.md) y [docs/ANTIGRAVITY.md](docs/ANTIGRAVITY.md)). Mi rol fue definir el alcance del producto, tomar las decisiones de arquitectura (mantener un solo despliegue en Vercel + Turso sin frameworks pesados), auditar seguridad y contraste, priorizar cada ronda de limpieza y refactorización, y exigir pruebas automatizadas (unitarias, de API y end-to-end en navegador real) antes de publicar cada cambio.
 
 ## Límites honestos
 

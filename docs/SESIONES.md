@@ -1,5 +1,13 @@
 # Historial de cambios · Teclea.io
 
+## 2026-12-20 · v1.1 (Fuentes autoalojadas, CSS modular, Inicio equilibrado y tests E2E)
+
+- **Tipografías autoalojadas (`web/fonts/`):** incluidas `Inter Variable` y `JetBrains Mono Variable` (`woff2`, licencia SIL OFL 1.1) servidas desde `'self'` con caché inmutable y `font-src 'self'` en la CSP, evitando caídas a fuentes genéricas del sistema.
+- **CSS modular (`web/styles/`):** `web/style.css` dividido en `tokens.css`, `base.css`, `components.css` y `pages.css`, consolidando los breakpoints responsivos a 3 (`1024px`, `768px`, `560px`).
+- **Inicio y barra superior:** añadida franja de «Tu última sesión / Calentamiento rápido» con acceso directo a test rápido de 15 s y etiqueta visible (`☾ Oscuro` / `☀ Claro`) en el interruptor de tema; regenerada `docs/preview.png` con tipografía propia y progreso real.
+- **Pruebas end-to-end (`playwright`):** añadida suite `tests/e2e.spec.mjs` integrada en GitHub Actions CI (`registro → completar clase 1 → duelo 1v1 entre dos navegadores independientes → pantalla móvil ?sala=CODIGO`).
+- **Transparencia y auditoría:** añadida sección «Cómo lo construí» en `README.md` y verificada la ausencia de credenciales o tokens en el historial completo de Git.
+
 ## 2026-12-20 · v1.0 (Producción limpia, seguridad, modularización y presentación)
 
 - **Limpieza y arquitectura única:** eliminado scaffolding legado; el proyecto queda unificado en **Vercel + Turso** (`api/`, `cloud/`, `web/`, `drizzle/`), con servidor local nativo en Node (`scripts/dev-server.mjs`), licencia MIT y CI en GitHub Actions.
