@@ -1,49 +1,49 @@
 # Teclea.io
 
-**Encuentra tu ritmo. Curso completo de mecanografía, test de velocidad y duelos 1v1 en español.**
+Escuela interactiva de mecanografía en español pensada para teclado físico de computador: curso guiado de 18 clases con manos sobre tu teclado, test de velocidad y duelos 1v1 en tiempo real.
 
-Sitio público en producción (Vercel + Turso): **https://teclea-io.vercel.app**
-
-> `Teclea.io` es el nombre de la aplicación. El dominio `.io` propio no está registrado todavía; el servicio vive actualmente en Vercel.
+**Demo en vivo:** https://teclea-io.vercel.app
 
 ![Vista principal de Teclea.io](docs/preview.png)
 
+### Práctica guiada con manos y gráfica de PPM
+
+![Práctica guiada en Teclea.io](docs/practice-demo.gif)
+
 ### Duelo 1v1 en vivo
 
-![Demo de un duelo 1v1 en Teclea.io](docs/duel-demo.gif)
+![Duelo 1v1 en Teclea.io](docs/duel-demo.gif)
 
-## Funcionalidades principales
+## Qué incluye
 
-- **Aprender (18 clases en 7 unidades):** curso progresivo desde la fila guía hasta párrafos con tildes, puntuación, mayúsculas y números. Incluye manos vectoriales translúcidas superpuestas sobre tu teclado, sonido opcional (suave/mecánico/silencio), gráfica de PPM al terminar cada clase y flujo sin mouse (`Tab` reinicia, `Enter` continúa).
-- **Test de Velocidad (Modo Libre):** pruebas de `15s`, `30s`, `60s`, `25` o `50` palabras con corpus en **Español**, **Tildes y signos** y **Código (JS/Python)**, marcas personales y gráfica SVG de PPM.
-- **Duelo 1v1 Online:** salas privadas por código de 6 caracteres o enlace directo (`?sala=CODIGO`), confirmación mutua, cuenta atrás sincronizada de 3 s, 12 textos en español y avance validado en servidor.
-- **Acceso sin fricción:** demo interactiva en portada + modo invitado con guardado local y migración automática al crear cuenta. Las cuentas persisten en **Turso Cloud** (libSQL/SQLite) y soportan código de recuperación, cambio de contraseña, exportación JSON y borrado completo.
+- **Demo inmediata sin registro:** prueba interactiva de 10 segundos en portada y modo invitado con guardado local (migra automáticamente al crear una cuenta).
+- **Aprender (18 clases en 7 unidades):** progresión desde fila guía (`ASDF · JKLÑ`) hasta párrafos completos con tildes, puntuación, mayúsculas y números. Incluye manos vectoriales superpuestas, feedback de acierto/error, sonido opcional y gráfica SVG de PPM al finalizar cada clase.
+- **Test de Velocidad:** modos `15 s`, `30 s`, `60 s`, `25` y `50` palabras en español fluido, tildes/signos o código (`JS`/`Python`), con marcas personales y gráfica de PPM.
+- **Duelo 1v1 Online:** salas privadas por código de 6 caracteres o enlace (`?sala=CODIGO`), cuenta atrás sincronizada y avance validado en servidor.
+- **Ajustes y accesibilidad:** teclado auto-detectado (ajustable en *Ajustes → Mi teclado* con 9 mapas, geometría ISO/ANSI, capas `Shift`/`AltGr` y calibración), tema oscuro automático (`prefers-color-scheme` + interruptor), opción de menos movimiento, contraste WCAG AA y pantalla amable en móvil con demo táctil y botón para copiar el enlace.
 
-## Catálogo de teclados: alcance real
+## Stack y estructura
 
-Nueve mapas iniciales orientativos (`latam`, `es`, `us`, `uk`, `de`, `fr`, `pt`, `dvorak`, `colemak`) con selección ANSI/ISO independiente, capas `Base`, `Shift` y `AltGr`, indicador de teclas muertas y calibración tecla a tecla. No se presenta como soporte universal ni incluye fotografías licenciadas de hardware todavía. [Detalles](docs/CATALOGO.md).
+Cero dependencias de producción sobre **Node.js 22+**, desplegado en **Vercel + Turso**:
 
-## Arquitectura (Vercel + Turso)
+- `web/`: interfaz modular en JavaScript ES (`app.js`, `auth.js`, `lessons.js`, `keyboard-ui.js`, `speed.js`, `online.js`, `progress.js`, `mobile-notice.js`, `dom.js`, `metrics.js`, `keyboards.js`) + `style.css` + `hands.svg`.
+- `cloud/`: API (`api.mjs`), criptografía (`security.mjs`), reglas de duelos (`race.mjs`), adaptador Turso/`node:sqlite` (`db-adapter.mjs`) y entrada Vercel (`vercel-entry.mjs`).
+- `api/teclea.mjs`: función serverless de Vercel.
+- `drizzle/`: migraciones SQL aplicadas automáticamente al iniciar la base de datos.
+- `docs/`: documentación técnica ([API](docs/API.md), [Seguridad](docs/SEGURIDAD.md), [Catálogo](docs/CATALOGO.md), [Despliegue](docs/DESPLIEGUE.md), [Hoja de ruta](docs/ROADMAP.md), [Historial](docs/SESIONES.md)).
 
-Stack ligero de cero dependencias en producción sobre Node.js 22+:
+## Cómo correrlo en local
 
-- `web/`: interfaz modular en JavaScript ES y CSS nativo (sin bundlers pesados ni frameworks en el cliente).
-- `api/teclea.mjs` y `cloud/vercel-entry.mjs`: entrada serverless de Vercel para la API y entrega de assets con cabeceras de seguridad y CSP estricta.
-- `cloud/api.mjs`, `cloud/security.mjs`, `cloud/race.mjs`: autenticación (`scrypt` + sesiones opacas + CSRF), recuperación de cuenta, progreso y lógica de duelos 1v1.
-- `cloud/db-adapter.mjs` y `drizzle/`: adaptador SQLite/Turso con aplicación automática de migraciones SQL.
-
-## Desarrollo local
-
-Requisitos: Node.js 22.13+ y npm.
+Requisitos: **Node.js 22.13+** y `npm`.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Abre `http://127.0.0.1:8766` (también puedes usar `./iniciar.sh` o `npm start -- --port 8766`). Sin variables de Turso configuradas, el servidor local utiliza automáticamente `node:sqlite` en `data/teclea-local.sqlite`.
+Abre `http://127.0.0.1:8766`. Sin variables de Turso definidas, crea y usa automáticamente una base local en `data/teclea-local.sqlite`. Para producción en Vercel, configura `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN` (ver [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)).
 
-## Pruebas y verificación
+## Cómo se probó
 
 ```sh
 npm run lint
@@ -51,12 +51,25 @@ npm test
 npm run build
 ```
 
-- `npm run lint`: valida estilo y errores en `api/`, `cloud/`, `web/` y `scripts/`.
-- `npm test`: pruebas unitarias y de integración con SQLite real en memoria.
-- `npm run build`: comprueba assets mapeados, lecciones JSON, migraciones SQL y sintaxis de todos los módulos.
+- **Lint (`eslint`):** valida `api/`, `cloud/`, `web/` y `scripts/`.
+- **Tests (`node:test`):** 17 pruebas cubriendo funciones puras (WPM, precisión, desbloqueo de lecciones, escape XSS, gráfica SVG), autenticación (`8–128` caracteres, cookies seguras, CSRF/Origin, rate limiting), recuperación/cambio/borrado de cuenta con contraseña, duelos 1v1 (capacidad 2, secuencia, typos, abandono, timeout, límites de polling y purga de salas) y cabeceras HTTP en todas las respuestas.
+- **Build (`scripts/verify-build.mjs`):** verifica assets mapeados, lecciones JSON, migraciones SQL y sintaxis de todos los módulos.
+- **CI:** automatizado en `.github/workflows/ci.yml`.
+- **Navegador:** verificado en escritorio (`1280×800`) y móvil táctil (`390×844`), incluyendo `?sala=CODIGO` y contraste claro/oscuro.
 
-Más información en [docs/PRUEBAS.md](docs/PRUEBAS.md), [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md), [docs/API.md](docs/API.md) y [docs/SEGURIDAD.md](docs/SEGURIDAD.md).
+## Decisiones técnicas
+
+- **JS nativo sin framework:** en mecanografía importa minimizar la latencia entre pulsación y respuesta visual/sonora. Usar módulos ES directos, CSS con variables de diseño y una función única de renderizado con escape obligatorio (`renderHtml` en `web/dom.js`) evita bundles pesados y simplifica el mantenimiento bajo una CSP estricta (`script-src 'self'; style-src 'self'`).
+- **`scrypt` para contraseñas:** utiliza `node:crypto` nativo (`N=16384`, `r=8`, `p=5`, sal de 128 bits, perfil OWASP de 16 MiB) para mantener resistencia a fuerza bruta dentro del presupuesto de memoria de funciones serverless, junto con sesiones opacas (solo digest SHA-256 en BD) y CSRF por sesión.
+- **Polling HTTP en duelos 1v1:** el cliente agrupa pulsaciones cada ~150 ms y consulta el estado cada ~1 s, mientras el servidor valida secuencia, reloj de salida y ganador. Evita operar infraestructura dedicada de WebSockets en serverless y se protege con límites de frecuencia por sala y limpieza automática de salas vencidas para controlar el uso de Turso.
+
+## Límites honestos
+
+- **Sin ranking global:** el WPM y la precisión de *Aprender* y *Velocidad* son reportados por el navegador; se muestran estrictamente como marcas personales, no como ranking competitivo ni certificación antifraude.
+- **Catálogo orientativo:** incluye 9 distribuciones base, geometrías ISO/ANSI y calibración manual, pero no cubre todos los modelos de notebooks ni incluye fotografías licenciadas de hardware todavía.
+- **Sin correo transaccional:** las cuentas no piden email; la recuperación actual funciona con código de respaldo de un solo uso (el diseño por correo queda documentado en [docs/ROADMAP.md](docs/ROADMAP.md)).
+- **Uso en móvil:** la práctica real está pensada para teclado físico; en pantallas táctiles se muestra una presentación amable con demo táctil y opción para copiar el enlace hacia un computador.
 
 ## Licencia
 
-Distribuido bajo licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+MIT © 2026 Matías Vigneau — ver [LICENSE](LICENSE).
