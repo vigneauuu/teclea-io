@@ -1,5 +1,14 @@
 # Historial de cambios · Teclea.io
 
+## 2026-12-20 · v1.2 (Licencias, CSS por pantalla, contraste AA y CI)
+
+- **Licencias:** `web/fonts/OFL.txt` con la SIL OFL 1.1 y avisos de copyright de Inter y JetBrains Mono.
+- **CSS por pantalla:** `pages.css` dividido en `home`, `lessons`, `speed`, `duel`, `progress`, `settings` y `mobile`, cargados desde `index.html` sin `@import`; capturas antes/después idénticas salvo la etiqueta del botón de tema.
+- **Contraste AA:** tokens corregidos (placeholders, bordes de inputs, texto verde y teclas en oscuro, botones deshabilitados), test E2E de contraste y tabla en `docs/PRUEBAS.md`.
+- **CI:** jobs `verify` y `e2e` separados, caché de navegadores Playwright, `timeout-minutes` y reporte como artifact al fallar.
+- **Git:** `.gitignore` cubre `*.sqlite`, `*.sqlite-wal` y `*.sqlite-shm`; revisión del historial documentada sin reescribirlo.
+- **README:** «Cómo lo construí» limitado a lo verificable y nueva sección «Qué aprendí».
+
 ## 2026-12-20 · v1.1 (Fuentes autoalojadas, CSS modular, Inicio equilibrado y tests E2E)
 
 - **Tipografías autoalojadas (`web/fonts/`):** incluidas `Inter Variable` y `JetBrains Mono Variable` (`woff2`, licencia SIL OFL 1.1) servidas desde `'self'` con caché inmutable y `font-src 'self'` en la CSP, evitando caídas a fuentes genéricas del sistema.

@@ -10,7 +10,7 @@ El servicio web está publicado en **Vercel** (`https://teclea-io.vercel.app`) c
 
 Despliegue único **Vercel + Turso** sin frameworks pesados en runtime:
 
-- `web/`: UI modular ligera (ES modules + CSS en `web/styles/` con 3 breakpoints + fuentes `woff2` en `web/fonts/` + `hands.svg`), tema claro/oscuro y modo de menos movimiento.
+- `web/`: UI modular ligera (ES modules + CSS en `web/styles/`: `tokens`, `base`, `components`, `pages` compartido y una hoja por pantalla cargada desde `index.html` sin `@import`; 3 breakpoints; fuentes `woff2` con `OFL.txt` en `web/fonts/` + `hands.svg`), tema claro/oscuro y modo de menos movimiento. Cambios de color van en `tokens.css` y deben mantener la tabla AA de `docs/PRUEBAS.md`.
 - `api/teclea.mjs` y `cloud/vercel-entry.mjs`: entrypoint serverless y servidor de assets estáticos con CSP estricta (`font-src 'self'`).
 - `cloud/api.mjs`, `cloud/security.mjs`, `cloud/race.mjs`, `cloud/db-adapter.mjs`: API, seguridad (`scrypt` + sesiones + CSRF + recuperación), duelos 1v1 y adaptador Turso / `node:sqlite`.
 - `drizzle/`: migraciones SQL aplicadas automáticamente al iniciar la base de datos.

@@ -55,9 +55,9 @@ npm run test:e2e
 
 - **Lint (`eslint`):** valida `api/`, `cloud/`, `web/`, `scripts/`, `tests/` y `playwright.config.mjs`.
 - **Tests unitarios y de API (`node:test`):** 17 pruebas cubriendo funciones puras (WPM, precisión, desbloqueo de lecciones, escape XSS, gráfica SVG), autenticación (`8–128` caracteres, cookies seguras, CSRF/Origin, rate limiting), recuperación/cambio/borrado de cuenta con contraseña, duelos 1v1 (capacidad 2, secuencia, typos, abandono, timeout, límites de polling y purga de salas), fuentes `woff2` y cabeceras HTTP en todas las respuestas.
-- **Tests end-to-end (`playwright`):** flujo completo contra el servidor local en navegador real — verificación de fuentes autoalojadas, validación de contraseña, registro con código de recuperación, cambio de tema oscuro, completar Clase 1 con gráfica de PPM, duelo 1v1 sincronizado entre dos contextos de navegador independientes y pantalla móvil táctil (`390×844`) con enlace `?sala=CODIGO`.
-- **Build (`scripts/verify-build.mjs`):** verifica assets mapeados, lecciones JSON, migraciones SQL y sintaxis de todos los módulos.
-- **CI:** todo lo anterior corre automáticamente en cada push/PR en `.github/workflows/ci.yml`.
+- **Tests end-to-end (`playwright`):** flujo completo contra el servidor local en navegador real — verificación de fuentes autoalojadas, validación de contraseña, registro con código de recuperación, cambio de tema oscuro, completar Clase 1 con gráfica de PPM, duelo 1v1 sincronizado entre dos contextos de navegador independientes, pantalla móvil táctil (`390×844`) con enlace `?sala=CODIGO` y contraste WCAG AA medido en 5 elementos clave en tema claro y oscuro (tabla completa en [docs/PRUEBAS.md](docs/PRUEBAS.md)).
+- **Build (`scripts/verify-build.mjs`):** verifica assets mapeados, que cada hoja de `web/styles/` se cargue desde `web/index.html` sin `@import`, lecciones JSON, migraciones SQL y sintaxis de todos los módulos.
+- **CI (`.github/workflows/ci.yml`):** job `verify` (lint, test, build) en cada push/PR y job `e2e` (Playwright con navegadores cacheados) en PR hacia `main` y push a `main`; sube el reporte de Playwright como artifact si falla.
 
 ## Decisiones técnicas
 
@@ -67,7 +67,19 @@ npm run test:e2e
 
 ## Cómo lo construí
 
-Este proyecto fue desarrollado con apoyo de asistentes de IA (por eso el repositorio incluye guías de trabajo en [AGENTS.md](AGENTS.md) y [docs/ANTIGRAVITY.md](docs/ANTIGRAVITY.md)). Mi rol fue definir el alcance del producto, tomar las decisiones de arquitectura (mantener un solo despliegue en Vercel + Turso sin frameworks pesados), auditar seguridad y contraste, priorizar cada ronda de limpieza y refactorización, y exigir pruebas automatizadas (unitarias, de API y end-to-end en navegador real) antes de publicar cada cambio.
+La implementación se hizo con asistentes de IA; las instrucciones de trabajo que reciben están en [AGENTS.md](AGENTS.md) y [docs/ANTIGRAVITY.md](docs/ANTIGRAVITY.md).
+
+- Yo defino el alcance del producto y las decisiones de arquitectura (un solo despliegue en Vercel + Turso, sin frameworks pesados ni dependencias de producción). <!-- REVISAR: el historial de git no registra quién tomó cada decisión; confírmalo tú. -->
+- Los asistentes de IA implementan el código, las pruebas y la documentación siguiendo esas instrucciones.
+- Exijo que lint, pruebas unitarias/API, build y pruebas end-to-end pasen antes de publicar; el CI de GitHub Actions lo hace cumplir en `main`. <!-- REVISAR: el CI solo existe desde la limpieza de diciembre de 2026; los commits anteriores no pasaron por él. -->
+
+## Qué aprendí
+
+- **`scrypt` en serverless:** el costo de memoria (`128 · N · r`) es el límite real; con `N=16384, r=8` son 16 MiB por hash, que cabe en una función de Vercel, mientras que subir `N` agota memoria antes que CPU.
+- **Polling vs WebSockets en Vercel:** las funciones serverless no mantienen conexiones abiertas, así que un duelo en tiempo real se resuelve mejor con polling corto + validación en servidor, pagando el costo con límites de frecuencia y purga de salas para no saturar la base.
+- **CSP estricta con fuentes locales:** `default-src 'self'` bloquea Google Fonts; autoalojar `woff2` exige añadir `font-src 'self'`, servirlas como binario (no como texto UTF-8) y precargarlas para evitar el salto tipográfico.
+- **E2E con dos navegadores:** dos `browser.newContext()` aislados simulan dos jugadores reales con cookies separadas; la clave fue esperar el estado del servidor (fin de la cuenta atrás) en vez de usar `sleep`, y aislar la base SQLite por corrida.
+- **Contraste medido, no estimado:** calcular la luminancia relativa en el navegador mostró que placeholders con `opacity`, bordes de inputs y texto verde en modo oscuro estaban bajo AA aunque “se veían bien”.
 
 ## Límites honestos
 
