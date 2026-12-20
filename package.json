@@ -11,11 +11,13 @@
     "dev": "node scripts/dev-server.mjs",
     "start": "node scripts/dev-server.mjs",
     "build": "node scripts/verify-build.mjs",
-    "lint": "eslint api cloud web scripts",
-    "test": "node --test cloud/tests/*.test.mjs"
+    "lint": "eslint api cloud web scripts tests playwright.config.mjs",
+    "test": "node --test cloud/tests/*.test.mjs",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.66.1",
     "eslint": "^9.39.0",
     "globals": "^16.0.0"
   }

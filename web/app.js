@@ -438,11 +438,12 @@ function renderHomePage() {
   const bestPersonal = Math.max(bestCourse, bestFree);
   const pendingRecovery = auth.getPendingRecoveryCode();
   const latestSpeed = prefs.freeStats?.history?.[0] || null;
-  const completedLessons = prog.filter(x => x.completed);
+  const completedLessons = prog.filter(x => x.passed);
   const latestCompleted = completedLessons.length
-    ? completedLessons.reduce((a, b) => ((b.lesson_id || 0) > (a.lesson_id || 0) ? b : a))
+    ? completedLessons.reduce((a, b) => (Number(b.lesson) > Number(a.lesson) ? b : a))
     : null;
-  const latestLessonMeta = latestCompleted ? lessons.find(l => l.id === latestCompleted.lesson_id) : null;
+  const latestLessonIdx = latestCompleted ? Number(latestCompleted.lesson) : -1;
+  const latestLessonMeta = latestLessonIdx >= 0 ? lessons[latestLessonIdx] : null;
   const speedTestsCount = prefs.freeStats?.testsCompleted || 0;
 
   let recentEyebrow = 'CALENTAMIENTO RÁPIDO';
@@ -452,7 +453,7 @@ function renderHomePage() {
     recentBody = `Último test (${latestSpeed.mode || 'libre'}): ${Math.round(latestSpeed.wpm || 0)} ppm y ${Math.round(latestSpeed.accuracy || 0)}% de precisión.`;
   } else if (latestCompleted) {
     recentEyebrow = 'TU ÚLTIMA SESIÓN · CURSO';
-    recentBody = `Clase ${latestCompleted.lesson_id}${latestLessonMeta ? ` (${latestLessonMeta.title})` : ''}: ${Math.round(latestCompleted.wpm || 0)} ppm y ${Math.round(latestCompleted.accuracy || 0)}% de precisión.`;
+    recentBody = `Clase ${latestLessonIdx + 1}${latestLessonMeta ? ` (${latestLessonMeta.title})` : ''}: ${Math.round(latestCompleted.wpm || 0)} ppm y ${Math.round(latestCompleted.accuracy || 0)}% de precisión.`;
   }
 
   return html`<div class="home-wrap">
