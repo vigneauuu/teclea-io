@@ -4,7 +4,7 @@
 
 Teclea.io es un tutor interactivo de mecanografía en español con curso de 18 clases, manos vectoriales sobre el teclado, test de velocidad, duelos 1v1 en tiempo real y calibración visual de teclados.
 
-El servicio web está publicado en **Vercel** (`https://teclea-io.vercel.app`) con base de datos **Turso Cloud**; el repositorio en GitHub se mantiene privado por ahora y cuenta con licencia MIT (`LICENSE`). No comprar dominio ni contratar planes de pago sin precio y autorización concretos.
+El servicio web está publicado en **Vercel** (`https://teclea-io.vercel.app`) con base de datos **Turso Cloud**; el repositorio privado en GitHub se llama **`vigneauuu/teclea-io`** y cuenta con licencia MIT (`LICENSE`). No comprar dominio ni contratar planes de pago sin precio y autorización concretos.
 
 ## Arquitectura y ejecución
 

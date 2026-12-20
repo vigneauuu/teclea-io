@@ -217,3 +217,38 @@ Dejar **Teclea.io** terminado, limpio, útil y entretenido en todos los ámbitos
 - El texto usa el mismo marcado de corrección que Mecanografía. Los errores quedan visibles en rojo y se borran individualmente con retroceso. El servidor conserva el avance correcto y el conteo de errores.
 - El duelo comparte el teclado por distribución, el resaltado de modificadores y la opción de manos de Mecanografía. En pantallas táctiles, tocar el texto activa el teclado del dispositivo.
 - Verificado con las pruebas cloud, el build y una carrera completa con dos navegadores sobre SQLite aislado, con entrada de escritorio y móvil emulado.
+
+## 2026-12-20 · Auditoría integral en 5 bloques (Limpieza, Seguridad, Modularización, Visual/Móvil y Producto)
+
+### Cambios ejecutados por bloques (commits separados)
+
+1. **Bloque 1 · Limpieza y arquitectura única (`e53752f`):**
+   - Eliminado todo el scaffolding ajeno a Teclea.io (`app/`, `components/ui/`, `hooks/`, `lib/`, `examples/`, `vendor/`, `public/`, `worker/`, `tests/`, `server.py`, `.openai/hosting.json`, configuraciones Next/Vite/Wrangler/Tailwind).
+   - Unificado el despliegue a **Vercel + Turso** (con servidor local ligero `scripts/dev-server.mjs` y verificador `scripts/verify-build.mjs`).
+   - Movido `ANTIGRAVITY.md` a `docs/ANTIGRAVITY.md` (manteniendo `AGENTS.md` en raíz para carga automática), añadida licencia **MIT** (`LICENSE`) y purgadas todas las rutas locales, referencias al notebook personal y URLs del espejo heredado.
+2. **Bloque 2 · Seguridad y backend (`df5d6ec`):**
+   - Política de contraseña elevada a **8–128 caracteres** con el mismo mensaje exacto en cliente y servidor.
+   - Añadida migración `drizzle/0001_recovery_codes.sql` y endpoints de **recuperación de contraseña** (`/api/account/recover`), cambio de contraseña (`/api/account/password`) y rotación de código de respaldo (`/api/account/recovery-code`), con invalidación de sesiones previas y aplicación incremental automática en `cloud/db-adapter.mjs`.
+   - Etiquetadas todas las métricas de Aprender y Velocidad como **marcas personales** (sin ranking global).
+   - Añadido tope por sala en polling (`90/min` en `duels/state`, `360/min` en `duels/input`), tope de salas activas (`200`) y limpieza proactiva de salas viejas/expiradas, sesiones caducadas y límites vencidos para proteger almacenamiento en Turso.
+3. **Bloque 3 · Calidad de código y CI (`f04d8ec`):**
+   - Modularizado `web/app.js` (de 1.830 líneas) en módulos ES dedicados: `web/metrics.js`, `web/dom.js`, `web/auth.js`, `web/keyboard-ui.js`, `web/lessons.js`, `web/progress.js`, `web/speed.js`, `web/online.js` y orquestador `web/app.js`.
+   - Reemplazados todos los `innerHTML` dispersos por el helper único `renderHtml()` con escape automático (`html\`...\``) en `web/dom.js`.
+   - Consolidados bloques duplicados en `web/style.css` (`@media (max-width: 560px)` y `@media (prefers-reduced-motion: reduce)`).
+   - Añadido workflow CI de GitHub Actions (`.github/workflows/ci.yml`: lint + test + build) y suite unitaria `cloud/tests/metrics.test.mjs` (WPM, precisión, desbloqueo secuencial, escape XSS y gráfica SVG).
+4. **Bloque 4 · Visual, accesibilidad y móvil (`92b4c26`):**
+   - Navegación rediseñada a **4 ítems** con íconos SVG semánticos (`Aprender`, `Velocidad`, `Duelo`, `Progreso`) en cabecera de escritorio y **barra inferior fija** en móvil; **Mi teclado** integrado dentro de **Ajustes**.
+   - Inicio enfocado en **una acción principal grande** (`Continuar clase X` con barra de progreso del curso) y modos secundarios compactos abajo.
+   - Contraste subido a **WCAG AA (≥ 4.5:1)** en temas claro y oscuro; detección automática de teclado por idioma sin paso obligatorio bloqueante; animaciones suaves de acierto/error; gráfica SVG de PPM y botón grande **Reintentar** en el resumen final de cada clase.
+   - Regenerada `docs/preview.png` con datos limpios (`ana_teclas`, 18 clases) y creado `docs/duel-demo.gif` desde un duelo 1v1 real en vivo.
+5. **Bloque 5 · Producto y repositorio:**
+   - Landing inicial con **prueba interactiva de 10 segundos** antes del registro, tema oscuro y preferencia explícita de **Menos movimiento** (`reducedMotion` persistida y aplicada vía `data-motion="reduce"`).
+   - Renombrado el repositorio privado en GitHub a **`vigneauuu/teclea-io`** para unificar el nombre del proyecto a **Teclea.io**.
+
+### Verificación
+
+- `npm run lint`: 0 errores, 0 advertencias.
+- `npm test`: 17/17 pruebas pasando (`cloud/tests/api.test.mjs` + `cloud/tests/metrics.test.mjs`).
+- `npm run build`: 14 assets verificados, 18 lecciones, 2 migraciones SQL, 21 módulos JS/MJS válidos.
+- Navegador real en **escritorio (1280×800)** y **móvil (390×844)**: demo en portada, validación cliente de 8 caracteres, modo invitado sin bloqueo de teclado, curso completo clase 1 con gráfica SVG de PPM, Ajustes + Mi teclado + tema oscuro, y certificación móvil con `overflow: false` (`scrollWidth === 390`), teclado visual contenido (`332px` dentro de `390px`) y botones/barra inferior ≥ 44 px.
+

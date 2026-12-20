@@ -371,7 +371,20 @@ test('Vercel entry serves static UI, speed module and API routes over db-adapter
   assert.match(html, /Teclea\.io/);
   assert.match(html, /toast-root/);
 
-  for (const asset of ['/app.js', '/speed.js', '/online.js', '/keyboards.js', '/style.css', '/hands.svg']) {
+  for (const asset of [
+    '/app.js',
+    '/metrics.js',
+    '/dom.js',
+    '/auth.js',
+    '/keyboard-ui.js',
+    '/lessons.js',
+    '/progress.js',
+    '/speed.js',
+    '/online.js',
+    '/keyboards.js',
+    '/style.css',
+    '/hands.svg'
+  ]) {
     const res = await handleVercelWebRequest(new Request('https://teclea.vercel.app' + asset));
     assert.equal(res.status, 200, `Expected 200 for ${asset}`);
     const txt = await res.text();
