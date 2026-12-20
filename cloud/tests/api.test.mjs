@@ -384,7 +384,10 @@ test('Vercel entry serves static UI, speed module and API routes over db-adapter
     '/speed.js',
     '/online.js',
     '/keyboards.js',
-    '/style.css',
+    '/styles/tokens.css',
+    '/styles/base.css',
+    '/styles/components.css',
+    '/styles/pages.css',
     '/hands.svg'
   ]) {
     const res = await handleVercelWebRequest(new Request('https://teclea.vercel.app' + asset));
@@ -394,6 +397,14 @@ test('Vercel entry serves static UI, speed module and API routes over db-adapter
     if (asset.endsWith('.js')) {
       assert.doesNotMatch(txt, /MatiMollo/i, `Personal username must not appear in ${asset}`);
     }
+  }
+
+  for (const font of ['/fonts/inter-var.woff2', '/fonts/jetbrains-mono-var.woff2']) {
+    const res = await handleVercelWebRequest(new Request('https://teclea.vercel.app' + font));
+    assert.equal(res.status, 200, `Expected 200 for ${font}`);
+    assert.equal(res.headers.get('Content-Type'), 'font/woff2');
+    const buf = Buffer.from(await res.arrayBuffer());
+    assert.equal(buf.subarray(0, 4).toString('ascii'), 'wOF2', `Expected valid WOFF2 header for ${font}`);
   }
 
   const health = await handleVercelWebRequest(new Request('https://teclea.vercel.app/api/health'));

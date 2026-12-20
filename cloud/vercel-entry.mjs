@@ -8,7 +8,7 @@ const security = {
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 };
 
 function applySecurityHeaders(response, url) {
@@ -32,7 +32,12 @@ export const staticMap = {
   '/speed.js': ['web/speed.js', 'text/javascript; charset=utf-8'],
   '/online.js': ['web/online.js', 'text/javascript; charset=utf-8'],
   '/keyboards.js': ['web/keyboards.js', 'text/javascript; charset=utf-8'],
-  '/style.css': ['web/style.css', 'text/css; charset=utf-8'],
+  '/styles/tokens.css': ['web/styles/tokens.css', 'text/css; charset=utf-8'],
+  '/styles/base.css': ['web/styles/base.css', 'text/css; charset=utf-8'],
+  '/styles/components.css': ['web/styles/components.css', 'text/css; charset=utf-8'],
+  '/styles/pages.css': ['web/styles/pages.css', 'text/css; charset=utf-8'],
+  '/fonts/inter-var.woff2': ['web/fonts/inter-var.woff2', 'font/woff2', true],
+  '/fonts/jetbrains-mono-var.woff2': ['web/fonts/jetbrains-mono-var.woff2', 'font/woff2', true],
   '/favicon.svg': ['web/favicon.svg', 'image/svg+xml'],
   '/hands.svg': ['web/hands.svg', 'image/svg+xml']
 };
@@ -47,10 +52,17 @@ export async function handleVercelWebRequest(request) {
   }
   const asset = staticMap[path];
   if (asset && (request.method === 'GET' || request.method === 'HEAD')) {
-    const body = request.method === 'HEAD' ? null : readFileSync(join(process.cwd(), asset[0]), 'utf8');
+    const [relPath, contentType, isBinary] = asset;
+    const body =
+      request.method === 'HEAD'
+        ? null
+        : isBinary
+          ? readFileSync(join(process.cwd(), relPath))
+          : readFileSync(join(process.cwd(), relPath), 'utf8');
+    const cacheControl = isBinary ? 'public, max-age=31536000, immutable' : 'no-cache';
     const response = new Response(body, {
       status: 200,
-      headers: { 'Content-Type': asset[1], 'Cache-Control': 'no-cache' }
+      headers: { 'Content-Type': contentType, 'Cache-Control': cacheControl }
     });
     return applySecurityHeaders(response, url);
   }

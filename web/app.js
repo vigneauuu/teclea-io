@@ -409,7 +409,7 @@ function renderHeader() {
     </nav>
     <div class="mini-user">
       <button type="button" class="mini-link icon-btn ${view === 'settings' ? 'active' : ''}" data-view="settings" title="Ajustes y Mi teclado" aria-label="Ajustes y Mi teclado">${NAV_ICONS.settings}<span class="hide-xs">Ajustes</span></button>
-      <button type="button" class="mini-link theme-btn" data-action="toggle-theme" title="Cambiar entre tema claro y oscuro" aria-label="Cambiar tema">${prefs.theme === 'dark' ? '☀' : '☾'}</button>
+      <button type="button" class="mini-link theme-btn" data-action="toggle-theme" title="${prefs.theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}" aria-label="${prefs.theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}"><span aria-hidden="true">${prefs.theme === 'dark' ? '☀' : '☾'}</span><span class="hide-xs">${prefs.theme === 'dark' ? 'Claro' : 'Oscuro'}</span></button>
       ${userControls}
     </div>
   </header>`;
@@ -437,6 +437,23 @@ function renderHomePage() {
   const bestFree = prefs.freeStats?.bestWpm || 0;
   const bestPersonal = Math.max(bestCourse, bestFree);
   const pendingRecovery = auth.getPendingRecoveryCode();
+  const latestSpeed = prefs.freeStats?.history?.[0] || null;
+  const completedLessons = prog.filter(x => x.completed);
+  const latestCompleted = completedLessons.length
+    ? completedLessons.reduce((a, b) => ((b.lesson_id || 0) > (a.lesson_id || 0) ? b : a))
+    : null;
+  const latestLessonMeta = latestCompleted ? lessons.find(l => l.id === latestCompleted.lesson_id) : null;
+  const speedTestsCount = prefs.freeStats?.testsCompleted || 0;
+
+  let recentEyebrow = 'CALENTAMIENTO RÁPIDO';
+  let recentBody = '¿Solo tienes un minuto? Mide tu ritmo base con un test de 15 segundos antes de entrar al curso.';
+  if (latestSpeed) {
+    recentEyebrow = 'TU ÚLTIMA SESIÓN · VELOCIDAD';
+    recentBody = `Último test (${latestSpeed.mode || 'libre'}): ${Math.round(latestSpeed.wpm || 0)} ppm y ${Math.round(latestSpeed.accuracy || 0)}% de precisión.`;
+  } else if (latestCompleted) {
+    recentEyebrow = 'TU ÚLTIMA SESIÓN · CURSO';
+    recentBody = `Clase ${latestCompleted.lesson_id}${latestLessonMeta ? ` (${latestLessonMeta.title})` : ''}: ${Math.round(latestCompleted.wpm || 0)} ppm y ${Math.round(latestCompleted.accuracy || 0)}% de precisión.`;
+  }
 
   return html`<div class="home-wrap">
     ${pendingRecovery
@@ -500,6 +517,18 @@ function renderHomePage() {
         </div>
         <span class="secondary-mode-cta">Jugar ↗</span>
       </button>
+    </section>
+
+    <section class="card home-recent-strip" aria-label="Resumen reciente y test rápido">
+      <div class="home-recent-info">
+        <span class="eyebrow">${recentEyebrow}</span>
+        <p>${recentBody}</p>
+      </div>
+      <div class="home-recent-stats">
+        ${speedTestsCount > 0 ? html`<span class="summary-pill">Tests: <b>${speedTestsCount}</b></span>` : ''}
+        <button type="button" class="button" data-action="quick-speed-15s">Test rápido 15 s ↗</button>
+        <button type="button" class="button" data-view="progress">Ver progreso</button>
+      </div>
     </section>
 
     ${!session.user
@@ -649,6 +678,11 @@ async function handleClick(e) {
     if (await progressCtrl.handleAction(b)) return;
 
     switch (b.dataset.action) {
+      case 'quick-speed-15s':
+        await kb.stopCalibrating();
+        lessonsCtrl.reset();
+        speed.action('mode', '15s');
+        break;
       case 'open-auth-register':
         auth.setMode('register');
         guestMode = false;
