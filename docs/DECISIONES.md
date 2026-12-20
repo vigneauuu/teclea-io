@@ -1,35 +1,30 @@
-# Decisiones técnicas
+# Decisiones técnicas · Teclea.io
 
-## 2026-11-06 · Python estándar, SQLite y JS sin compilación
+## Frontend sin framework (`web/`)
 
-El equipo tiene Python 3.14 y no tenía Node/npm. Se evitó instalar herramientas globales. El proyecto corre con Python 3.11+ y no necesita descargas al iniciar. Es portable y permite que otro agente continúe con la carpeta. No es una decisión irreversible: evaluar un framework mantenido antes de producción.
+- Módulos ES nativos y CSS sin paso de compilación ni bundle pesado.
+- En un tutor de mecanografía la latencia entre pulsación y respuesta visual/sonora es crítica; actualizar directamente el DOM y el teclado visual mantiene el tiempo de respuesta inmediato y cero dependencias de terceros en el cliente.
+- Todo el HTML dinámico pasa por una única función de renderizado con escape obligatorio (`renderHtml` + etiqueta `html\`...\`` en `web/dom.js`) bajo una `Content-Security-Policy` estricta (`script-src 'self'; style-src 'self'`).
 
-SQLite usa claves foráneas, transacciones y WAL. Las conexiones se cierran explícitamente tras cada operación. No hay migraciones todavía, porque es una primera versión sin cambios de esquema. El estado de la cuenta reside en SQLite; localStorage solo contiene preferencias no sensibles, nunca contraseñas/tokens.
+## Backend ligero y persistencia (`api/`, `cloud/`, `drizzle/`)
 
-## Cuentas y progresión
+- Despliegue único en **Vercel** (`api/teclea.mjs` -> `cloud/vercel-entry.mjs` -> `cloud/api.mjs`) con **Turso Cloud** (libSQL/SQLite vía HTTP pipeline) en producción y `node:sqlite` integrado en local/tests.
+- Sin ORM pesado en runtime: consultas SQL parametrizadas y migraciones SQL versionadas en `drizzle/` aplicadas de forma incremental.
 
-Nombre normalizado a minúsculas, 3–24 caracteres ASCII de letras/números/_. Restricción única en SQLite y manejo de colisiones. Password de 10–128 caracteres, sal aleatoria y scrypt N=2^17, r=8, p=1. Sesión opaca de 256 bits, se guarda únicamente su digest SHA256. CSRF por sesión y cookie HttpOnly/SameSite=Lax, validez 7 días.
+## Autenticación y seguridad (`cloud/security.mjs`)
 
-El servidor calcula precisión y velocidad, valida longitud de lección y exige aprobación de la anterior. Los contadores/tiempos provienen del cliente: es útil para práctica personal, no una prueba contra trampas.
+- Contraseñas hasheadas con `scrypt` nativo de `node:crypto` (`N=16384`, `r=8`, `p=5`, sal aleatoria de 128 bits, salida de 64 bytes, formato versionado `scrypt-v1`), perfil OWASP de memoria controlada (16 MiB) compatible con entornos serverless.
+- Sesiones opacas de 256 bits almacenadas únicamente como digest SHA-256 en base de datos, cookies `HttpOnly; SameSite=Lax; Secure` (en HTTPS) y token CSRF por sesión en todas las mutaciones.
+- Validación uniforme de contraseñas (8–128 caracteres) en cliente y servidor. El borrado de cuenta exige confirmación del usuario y verificación de contraseña actual.
 
-Precisión = `100 * longitudFinal / (longitudFinal + errores)`. WPM = `(longitudFinal / 5) / minutos`. Se cronometra desde el primer carácter hasta terminar, incluyendo las pausas. Los errores requieren intentar de nuevo el carácter esperado. Backspace permite retroceder; no borra errores previos.
+## Teclado visual y métricas
 
-## Dibujo y evaluación del teclado
+- `KeyboardEvent.code` identifica la posición física en el teclado; `KeyboardEvent.key` e `input` (normalizado NFC) evalúan el carácter real escrito.
+- Separación explícita entre geometría física (`ISO`/`ANSI`), distribución del sistema y fichas orientativas de marca.
+- Precisión = `100 * correctos / (correctos + errores)` y WPM = `(correctos / 5) / minutos`. Las métricas de Aprender y Test de Velocidad son reportadas por el navegador y se muestran únicamente como **marcas personales**, nunca como ranking global.
 
-Posición con `.code`; texto con eventos `input` y normalización Unicode NFC. Entrada compuesta espera al `input` final del navegador. La compatibilidad con todos los IME/teclas muertas sigue pendiente de pruebas reales. No secuestrar Tab. Pegar texto no puntúa. Audio con Web Audio y osciladores cortos, sin archivos ni rastreo externos.
+## Duelos 1v1 por polling
 
-Los mapas son una base provisional, no un corpus universal. La geometría ISO/ANSI está simplificada. La siguiente iteración debe separar datos y validar capas/regiones.
-
-## Identidad visual
-
-Crema, verde bosque, lima suave, tipografía del sistema y sin CDN. Diseño de escritorio con práctica/recorrido lateral, adaptable a pantalla pequeña. Manos dibujadas con CSS, sin imágenes de terceros. Foco visible y respeto por `prefers-reduced-motion`.
-
-## Segundo bloque · Publicación y tres modos
-
-Nuevo requisito de acceso mundial y duelos reales: se adopta Worker Cloudflare + D1 mediante Sites. La UI original se conserva como JS/CSS en web/, se integra con el build mantenido Sites/Vinext y se sirve desde worker/index.ts. El backend público está en cloud/; Python queda como prototipo. D1 genera migraciones Drizzle y separa bases local/alojada.
-
-Login propio de alias/contraseña, pedido explícitamente por el usuario, sobre un sitio con audiencia pública. No exigir identidad ChatGPT al visitante. Se usa scrypt nativo node:crypto, confirmado en runtime Workerd: N=2^14/r=8/p=5, perfil OWASP de 16 MiB, en vez del perfil Python de 128 MiB. Evita exceder la memoria del Worker sin inventar un KDF.
-
-Online por salas de invitación, máximo dos, eventos de pulsación con secuencia y actualización condicional. D1 batch para cambios relacionados y ganador único. Polling ~1 s con lotes ~150 ms, elegido por simplicidad, persistencia y soporte del alojamiento disponible. No se afirma WebSockets ni escalabilidad ilimitada. Si el uso real lo requiere, evaluar Durable Objects/WebSockets con pruebas de reconexión y límites de coste.
-
-El servidor fija salida y resultado; la UI responde localmente y reconcilia confirmaciones. Dos sesiones independientes en navegador comprobaron avance compartido y el mismo ganador. Se detienen actualizaciones periódicas al finalizar y las métricas se congelan al fin de carrera.
+- Salas privadas de 2 participantes con código de 6 caracteres, inicio sincronizado por reloj del servidor (`now + 3000 ms`) y duración máxima de 120 s.
+- El cliente agrupa pulsaciones cada ~150 ms y consulta el estado del rival cada ~1 s; el servidor valida secuencias crecientes, ritmo máximo plausible y adjudica el ganador mediante escritura condicional.
+- Se eligió polling sobre HTTP por simplicidad operativa en serverless sin infraestructura adicional de WebSockets, protegido con límites por sala y limpieza automática de salas vencidas para controlar el consumo de Turso.

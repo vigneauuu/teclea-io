@@ -1,39 +1,23 @@
-# Producto e intención original
+# Producto · Teclea.io
 
-Nombre provisional: **Teclario**. Idioma inicial: español. Proyecto independiente del perfil/README personal de GitHub.
+**Teclea.io** es una escuela interactiva de mecanografía en español diseñada para teclado físico de computador.
 
-## Experiencia deseada
+## Problema que resuelve
 
-La persona entra sin saber mecanografía. Aprende postura y colocación de manos mediante explicaciones y representaciones visuales; supera prácticas fáciles que suben de dificultad. Cada pulsación produce una respuesta visual inmediata y un sonido suave opcional. La velocidad no debe premiarse a costa de errores.
+- Aprender postura y digitación sin mirar el teclado mediante una progresión clara, con respuesta visual inmediata y sonido discreto opcional.
+- Adaptarse al teclado real de cada persona separando geometría física (`ISO`/`ANSI`), distribución del sistema (`Español Latam`, `Español España`, `Inglés US`, etc.) y calibración de símbolos.
+- Ofrecer práctica guiada, medición rápida de ritmo y competencia amistosa 1v1 en un solo lugar, sin anuncios ni cuentas externas obligatorias.
 
-El problema a resolver es que muchos tutores no muestran el teclado que la persona tiene. La app comienza con tres opciones frecuentes. Si ninguna coincide ofrece de inmediato buscar por notebook/marca. Las fichas deben tener imágenes de teclados y modelos: la persona puede reconocer el suyo aunque ignore el número del modelo.
+## Experiencia principal
 
-Necesita registro con usuario no ocupado y contraseña. Al volver a entrar debe recuperar niveles y preferencias. El usuario quiere un proyecto documentado en GitHub privado mientras se desarrolla y una carpeta transferible a Antigravity.
+1. **Portada con prueba inmediata (10 segundos):** cualquier visitante puede escribir una frase en vivo antes de registrarse o entrar en modo invitado.
+2. **Aprender (18 clases en 7 unidades):** desde la fila guía (`ASDF · JKLÑ`) hasta párrafos completos con tildes, signos de puntuación, mayúsculas y números, con manos vectoriales superpuestas, feedback animado y gráfica SVG de PPM al terminar cada clase.
+3. **Test de Velocidad:** pruebas libres (`15s`, `30s`, `60s`, `25` o `50` palabras) con textos en español, tildes/signos y fragmentos de código, guardando marcas personales.
+4. **Duelo 1v1 Online:** salas privadas por código de 6 caracteres o enlace (`?sala=CODIGO`), cuenta atrás sincronizada y resultado validado por el servidor.
+5. **Soporte móvil honesto:** al ser una aplicación pensada para teclado físico, en pantallas táctiles muestra una presentación amable con demo táctil, botón para copiar el enlace (y el código de sala si llegó por invitación `?sala=`) para continuar en un computador.
 
-## Criterios de la primera versión
+## Límites honestos
 
-- Crear cuenta válida y rechazar nombre duplicado, incluso variando mayúsculas.
-- Completar la primera lección, guardar estadísticas, desbloquear la segunda y recuperar el estado tras cerrar sesión/volver a entrar.
-- Otra cuenta no puede ver progreso/preferencias de la primera.
-- Resaltar la tecla física pulsada y el siguiente carácter; mostrar una guía de dedos y permitir silenciar audio.
-- Ofrecer selección inicial, ruta de notebook desconocido y calibración persistente.
-- Ser ejecutable sin servicios de pago ni credenciales externas. No publicar datos de las cuentas.
-
-## Criterios para la visión completa (aún pendientes)
-
-- Catálogo con imágenes autorizadas, modelos y variantes regionales comprobadas; búsquedas por marca, idioma, forma, tamaño y símbolos.
-- Cobertura extensible ANSI/ISO/JIS/ABNT2 y teclados compactos/ergonómicos, sin asumir que idioma=geometría.
-- Cada mapa tiene capas y combinaciones, incluidas teclas muertas y AltGr. El alumno puede aportar un mapa nuevo con revisión.
-- Lecciones de inicio generadas por posiciones de cada distribución, no solo textos QWERTY universales.
-- Tutor de postura/manos más detallado, calibración de nivel, repaso de errores y estadísticas temporales.
-- Hosting con HTTPS, seguridad operativa, recuperación de cuenta y borrado/exportación de datos.
-
-## Qué no se acordó
-
-No se ha decidido monetización, dominio, proveedor de hosting, licencia pública, funcionalidades sociales ni rankings. No introducirlas como requisitos ni exponer el proyecto públicamente por iniciativa propia.
-
-## Actualización solicitada · segundo bloque
-
-El nombre pasa a **Teclea.io**. El usuario autoriza publicar un servicio accesible desde cualquier lugar mediante enlace, manteniendo privado el código en GitHub. La cuenta se pide al entrar, con opción de login para quien ya tenga una. Tras autenticarse hay tres modos: Tutorial (teclado, postura/manos y primeras teclas), Solo (niveles) y Online (duelos 1v1 con otra persona).
-
-Se puede investigar y aprovechar beneficios de estudiante disponibles, sin inventar que estén activados. Esto sustituye la restricción inicial de no publicar. No incluye autorización para comprar un dominio a un precio desconocido ni aceptar un plan de pago. URL y estado de publicación en README/DESPLIEGUE.md.
+- El catálogo de teclados incluye 9 mapas orientativos y calibración manual; no pretende cubrir todos los modelos físicos del mercado ni incluye fotografías licenciadas por modelo todavía.
+- No hay ranking competitivo global ni sistema antifraude contra bots; las métricas de práctica y velocidad son marcas personales.
+- No se han contratado dominios ni servicios de correo de pago.
