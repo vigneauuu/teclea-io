@@ -1,0 +1,434 @@
+/* ==========================================================================
+   5. Online 1v1 Duel
+   ========================================================================== */
+.guest-duel-card {
+  padding: var(--space-6);
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.guest-duel-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.guest-duel-highlights {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.guest-duel-highlights > div {
+  padding: 15px var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.guest-duel-highlights b {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: var(--space-1);
+}
+
+.guest-duel-highlights span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.online-lobby {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.lobby-card {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.lobby-card > p {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.join-form {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.join-form input {
+  width: 155px;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  padding: 11px 14px;
+  background: var(--paper);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 9px;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+
+.online-rules {
+  padding: 20px var(--space-5);
+  margin-top: 20px;
+}
+
+.online-rules > b {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.online-rules p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.race-arena {
+  padding: var(--space-5) 26px;
+}
+
+.room-share {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.room-code-box small {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+}
+
+.room-code-box strong {
+  font-family: var(--font-mono);
+  letter-spacing: 5px;
+  font-size: 26px;
+  display: block;
+  margin-top: 2px;
+}
+
+.room-share-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.race-clock {
+  margin-left: auto;
+  padding: var(--space-2) 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  color: var(--green);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.race-clock.is-countdown {
+  background: var(--lime);
+  border-color: var(--lime-border);
+  color: var(--lime-ink);
+  font-size: 17px;
+}
+
+.race-clock.is-running {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fffefa;
+}
+
+.race-track-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 5px 14px;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.race-gap {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.racers {
+  display: grid;
+  gap: 10px;
+  padding: 9px 0 18px;
+}
+
+.racer {
+  display: flex;
+  gap: 13px;
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  align-items: center;
+  min-width: 0;
+}
+
+.racer.you {
+  background: var(--surface-tint);
+  border-color: var(--lime-border);
+}
+
+.racer.winner {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.racer-avatar {
+  height: 36px;
+  width: 36px;
+  display: grid;
+  place-items: center;
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-weight: 700;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.racer.waiting .racer-avatar {
+  background: var(--line);
+  color: var(--muted);
+}
+
+.racer-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.racer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.racer-head b {
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.racer-head b > small {
+  background: var(--lime);
+  color: var(--lime-ink);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 9px;
+  margin-left: 5px;
+}
+
+.racer-stats {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.racer-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.racer-state {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.racer-state.is-ready {
+  color: var(--green);
+}
+
+.racer-progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  appearance: none;
+  color: var(--ink-soft);
+  accent-color: var(--ink-soft);
+  background: var(--line);
+}
+
+.racer-progress::-webkit-progress-bar { background: var(--line); }
+.racer-progress::-webkit-progress-value { background: var(--ink-soft); border-radius: 10px; transition: width 0.18s ease-out; }
+.racer-progress::-moz-progress-bar { background: var(--ink-soft); border-radius: 10px; }
+.you .racer-progress::-webkit-progress-value { background: var(--green); }
+.you .racer-progress::-moz-progress-bar { background: var(--green); }
+
+.ready-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.ready-row .microcopy {
+  margin: 0;
+}
+
+.race-typing-zone {
+  position: relative;
+  min-height: 124px;
+}
+
+.race-typing-zone:focus-within,
+.race-typing-zone.is-locked:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px var(--line-strong);
+}
+
+.race-typing-zone.has-errors {
+  border-color: var(--danger);
+}
+
+.race-typing-zone #race-input {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  font-size: 16px;
+}
+
+.race-start {
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-1);
+  border-radius: inherit;
+  background: var(--green-hover);
+  color: #fffefa;
+  pointer-events: none;
+}
+
+.race-start span {
+  font: 650 12px/1.2 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.race-start strong {
+  font-size: clamp(40px, 9vw, 64px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.race-start.is-go {
+  inset: 7px 8px auto auto;
+  padding: 5px var(--space-3);
+  border: 1px solid var(--lime-border);
+  border-radius: var(--radius-pill);
+  color: var(--lime-ink);
+  background: var(--lime);
+}
+
+.race-start.is-go span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.race-start.is-go strong {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.race-keyboard {
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  padding: var(--space-3);
+}
+
+.race-keyboard-caption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 9px;
+  margin: 0 3px var(--space-2);
+  font-size: 13px;
+}
+
+#race-key-hint {
+  color: var(--green);
+  font-weight: 650;
+}
+
+.race-keyboard .keyboard-scroll {
+  margin: 0;
+}
+
+@media (max-width: 1024px) {
+  .guest-duel-card,
+  .online-lobby {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .race-arena {
+    padding: var(--space-4) 14px;
+  }
+  .race-typing-zone {
+    min-height: 146px;
+    padding: 14px;
+  }
+  .race-arena .racer {
+    padding: 10px;
+    gap: var(--space-2);
+  }
+  .race-arena .racer-avatar {
+    width: 28px;
+    height: 28px;
+  }
+  .race-start {
+    position: fixed;
+    inset: 32% auto auto 50%;
+    transform: translateX(-50%);
+    width: min(240px, calc(100vw - 32px));
+    min-height: 130px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+  }
+  .race-start.is-go {
+    inset: 32% auto auto 50%;
+    width: auto;
+    min-height: auto;
+  }
+}

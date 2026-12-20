@@ -1,0 +1,187 @@
+/* ==========================================================================
+   7. Mobile Touch-Only Friendly Screen
+   ========================================================================== */
+.mobile-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  overflow-x: clip;
+}
+
+.mobile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.mobile-main {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--space-4) 14px 36px;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mobile-invite-card {
+  padding: 20px 18px;
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+}
+
+.mobile-invite-code {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 5px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) 10px;
+  margin: 10px 0 var(--space-3);
+  user-select: all;
+}
+
+.mobile-invite-card p {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 14px;
+}
+
+.mobile-hero-card {
+  padding: 22px 18px;
+  background: var(--surface-tint);
+  border: 1.5px solid var(--lime-border);
+}
+
+.mobile-hero-card h1 {
+  font-size: 27px;
+  line-height: 1.15;
+  letter-spacing: -0.9px;
+  margin: var(--space-2) 0 10px;
+}
+
+.mobile-lead {
+  font-size: 14.5px;
+  color: var(--ink-soft);
+  margin: 0 0 18px;
+}
+
+.mobile-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.mobile-actions .button {
+  width: 100%;
+  min-height: 48px;
+  white-space: normal;
+  text-align: center;
+}
+
+.mobile-demo-card {
+  padding: 18px 14px;
+}
+
+.mobile-demo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 10px;
+}
+
+.mobile-demo-head .eyebrow {
+  margin: 0;
+}
+
+.mobile-demo-screen {
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  margin-bottom: var(--space-2);
+}
+
+.mobile-demo-target {
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+.mobile-touch-kb {
+  margin-top: var(--space-3);
+  padding: var(--space-2) 6px;
+  background: var(--kb-frame);
+  border: 1px solid var(--kb-border);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: 6px;
+}
+
+.mobile-touch-row {
+  display: flex;
+  gap: var(--space-1);
+  justify-content: center;
+}
+
+.mobile-touch-key {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 7px;
+  background: var(--key-bg);
+  border: 1px solid var(--key-border);
+  border-bottom: 3px solid var(--key-shadow);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  text-transform: uppercase;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-touch-key::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--finger);
+}
+
+.mobile-touch-key.is-space {
+  flex: 2.2 1 0;
+  text-transform: none;
+  font-size: 12px;
+}
+
+.mobile-touch-key.next {
+  background: var(--lime);
+  border-color: var(--lime-border);
+  color: var(--lime-ink);
+}
+
+.mobile-touch-key:active {
+  transform: translateY(1px);
+}
+
+.mobile-footer {
+  text-align: center;
+}
+
+.mobile-footer .text-button {
+  min-height: 44px;
+  padding: 10px 14px;
+}

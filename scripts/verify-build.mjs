@@ -24,6 +24,34 @@ for (const [route, [relPath]] of Object.entries(staticMap)) {
   }
 }
 
+// 1b. Verificar que cada hoja en web/styles/ esté mapeada, sin @import, y referenciada desde web/index.html
+const indexHtml = readFileSync(join(root, 'web/index.html'), 'utf8');
+const styleFiles = readdirSync(join(root, 'web/styles'))
+  .filter(f => f.endsWith('.css'))
+  .sort();
+if (styleFiles.length === 0) {
+  throw new Error('No se encontraron hojas CSS en web/styles/.');
+}
+for (const file of styleFiles) {
+  const route = `/styles/${file}`;
+  if (!staticMap[route]) {
+    throw new Error(`Hoja CSS sin mapear en cloud/vercel-entry.mjs: ${route}`);
+  }
+  if (!indexHtml.includes(`href="${route}"`)) {
+    throw new Error(`Hoja CSS no cargada desde web/index.html: ${route}`);
+  }
+  const cssText = readFileSync(join(root, 'web/styles', file), 'utf8');
+  if (/@import\b/i.test(cssText)) {
+    throw new Error(`No se permite @import en ${route}; cárgalo desde web/index.html.`);
+  }
+}
+for (const match of indexHtml.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)) {
+  const href = match[1];
+  if (!staticMap[href]) {
+    throw new Error(`Hoja referenciada en web/index.html no está en staticMap: ${href}`);
+  }
+}
+
 // 2. Verificar lecciones JSON y migraciones SQL
 const lessons = JSON.parse(readFileSync(join(root, 'cloud/lessons.json'), 'utf8'));
 if (!Array.isArray(lessons) || lessons.length === 0) {

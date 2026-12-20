@@ -1,0 +1,193 @@
+/* ==========================================================================
+   3. Lessons & Practice Workspace
+   ========================================================================== */
+.level-graph {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: 14px;
+}
+
+.level-graph-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-bottom: 9px;
+}
+
+.level-graph-top b {
+  color: var(--green);
+}
+
+.level-graph-pct {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--accent);
+}
+
+.level-track {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.level-node {
+  height: 26px;
+  border-radius: 7px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+
+.level-node:hover:not(:disabled) {
+  background: var(--surface-tint);
+  border-color: var(--lime-border);
+  color: var(--ink);
+}
+
+.level-node.done {
+  background: var(--surface-tint);
+  border-color: var(--lime-border);
+  color: var(--green);
+}
+
+.level-node.current {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fffefa;
+  box-shadow: 0 0 0 2px var(--lime);
+}
+
+.practice {
+  padding: var(--space-5) 26px 20px;
+  min-width: 0;
+}
+
+.practice-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.lesson-select {
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 550;
+  max-width: 240px;
+}
+
+.layout-pill {
+  border: 1px solid var(--line);
+  padding: 7px 11px;
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--ink-soft);
+}
+
+.layout-pill:hover {
+  border-color: var(--green);
+  color: var(--ink);
+}
+
+.instruction {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+.metrics {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.metrics > div > strong {
+  display: block;
+  font-weight: 600;
+  font-size: 25px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.metrics strong span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.metrics > div > span {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.finger-badge {
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+}
+
+.finger-badge .eyebrow {
+  margin: 0 0 3px;
+  font-size: 9px;
+}
+
+.finger-badge strong {
+  font-size: 14.5px !important;
+  color: var(--green);
+}
+
+.status {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 550;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  border-radius: var(--radius-pill);
+  padding: 6px var(--space-3);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .level-track {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+  .status {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .practice {
+    padding: var(--space-4) 14px;
+  }
+  .finger-badge {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .level-track {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .level-node {
+    min-height: 44px;
+  }
+}

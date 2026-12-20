@@ -26,7 +26,7 @@ Escuela interactiva de mecanografía en español pensada para teclado físico de
 
 Cero dependencias de producción sobre **Node.js 22+**, desplegado en **Vercel + Turso**:
 
-- `web/`: interfaz modular en JavaScript ES (`app.js`, `auth.js`, `lessons.js`, `keyboard-ui.js`, `speed.js`, `online.js`, `progress.js`, `mobile-notice.js`, `dom.js`, `metrics.js`, `keyboards.js`), hojas de estilo separadas (`web/styles/`: `tokens.css`, `base.css`, `components.css`, `pages.css` con 3 breakpoints: `1024px`, `768px`, `560px`), tipografías autoalojadas en `web/fonts/` (`Inter Variable` y `JetBrains Mono Variable`, SIL OFL 1.1) y `hands.svg`.
+- `web/`: interfaz modular en JavaScript ES (`app.js`, `auth.js`, `lessons.js`, `keyboard-ui.js`, `speed.js`, `online.js`, `progress.js`, `mobile-notice.js`, `dom.js`, `metrics.js`, `keyboards.js`), hojas de estilo separadas (`web/styles/`: base común en `tokens.css`, `base.css`, `components.css`, `pages.css` y vistas por pantalla en `home.css`, `lessons.css`, `speed.css`, `duel.css`, `progress.css`, `settings.css`, `mobile.css` con 3 breakpoints: `1024px`, `768px`, `560px`), tipografías autoalojadas en `web/fonts/` (`Inter Variable` y `JetBrains Mono Variable`, SIL OFL 1.1) y `hands.svg`.
 - `cloud/`: API (`api.mjs`), criptografía (`security.mjs`), reglas de duelos (`race.mjs`), adaptador Turso/`node:sqlite` (`db-adapter.mjs`) y entrada Vercel (`vercel-entry.mjs`).
 - `api/teclea.mjs`: función serverless de Vercel.
 - `drizzle/`: migraciones SQL aplicadas automáticamente al iniciar la base de datos.

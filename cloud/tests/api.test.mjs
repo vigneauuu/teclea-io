@@ -388,6 +388,13 @@ test('Vercel entry serves static UI, speed module and API routes over db-adapter
     '/styles/base.css',
     '/styles/components.css',
     '/styles/pages.css',
+    '/styles/home.css',
+    '/styles/lessons.css',
+    '/styles/speed.css',
+    '/styles/duel.css',
+    '/styles/progress.css',
+    '/styles/settings.css',
+    '/styles/mobile.css',
     '/hands.svg'
   ]) {
     const res = await handleVercelWebRequest(new Request('https://teclea.vercel.app' + asset));
