@@ -204,7 +204,7 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
     if (finished) return;
     finished = true;
     stopTimer();
-    const { elapsedSec, correctChars, netWpm, rawWpm, accuracy } = calcLiveStats();
+    const { elapsedSec, correctChars, accuracy } = calcLiveStats();
     const mode = currentMode();
     const durationSec = mode.type === 'time' ? mode.value : Math.max(1, Math.round(elapsedSec * 10) / 10);
     const finalWpm = Math.round(((correctChars / 5) / (durationSec / 60)) * 10) / 10;

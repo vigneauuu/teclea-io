@@ -1,40 +1,31 @@
-# Validación vigente · Teclea.io cloud
-
-`npm test`: ocho pruebas con esquema real y SQLite, cubriendo cuentas/cookies, CSRF/Origin, niveles, aislamiento, capacidad de sala, cuenta atrás, pulsaciones/duplicados, ganador, abandono, tiempo límite y límites de autenticación.
-
-Build: `npm run build`, preservando integración Sites/Vinext y migraciones D1.
-
-Runtime local Workerd + D1: registro nativo con scrypt y un duelo entre dos sesiones independientes (127.0.0.1 y localhost), avance de ambos visible y mismo ganador. Tutorial completo desde UI, incluida prueba de teclas y finalización guardada. Comprobaciones finales alojadas en SESIONES.md.
-
-No certificar hardware, IME/teclas muertas, carga masiva ni protección contra bots. El catálogo sigue siendo orientativo.
-
-## Registro anterior · prototipo Python
-
-# Validación
+# Validación · Teclea.io
 
 ## Pruebas automáticas
 
-Ejecutar desde la raíz:
-
 ```sh
-python3 -m unittest discover -s tests -v
+npm run lint
+npm test
+npm run build
 ```
 
-Ocho pruebas HTTP de integración con servidor real en puerto efímero y base temporal: nombres únicos/password hash, login/logout/progreso, credenciales inválidas, CSRF/Origin/Host, aislamiento entre cuentas/preferencias, bloqueo/aprobación y recorrido de los diez niveles, validación/límites de archivos estáticos y rate limiting. No usa cuentas del usuario ni la base de trabajo.
+- `npm run lint`: ESLint sobre `api/`, `cloud/`, `web/` y `scripts/`.
+- `npm test`: suite con `node:test` cubriendo:
+  - Cálculos puros de WPM, precisión y desbloqueo de lecciones.
+  - Autenticación (política de contraseña 8–128, cookies seguras, CSRF/Origin, rate limiting).
+  - Recuperación de contraseña con código de respaldo, cambio de contraseña, exportación y borrado en cascada.
+  - Progreso secuencial de las 18 lecciones, preferencias y aislamiento entre cuentas.
+  - Duelos 1v1: capacidad máxima 2, cuenta atrás, secuencia idempotente, typos buffered, ganador compartido, abandono, timeout, tope de polling/salas y limpieza de salas expiradas.
+  - Handler de Vercel (`cloud/vercel-entry.mjs`) y assets estáticos.
+- `npm run build`: verifica existencia de todos los assets estáticos, `cloud/lessons.json`, migraciones SQL y sintaxis de cada archivo JS/MJS.
 
-## Pruebas manuales del navegador
+## Verificación en vivo
 
-Ver el resultado exacto y entorno en docs/SESIONES.md. Flujo de aceptación reproducible:
+```sh
+node scripts/smoke-live.mjs https://teclea-io.vercel.app
+```
 
-1. Registro y nombre duplicado; no guardar claves de prueba en el repositorio.
-2. Escribir primera lección con un error y corregir. Confirmar precisión menor que 100%, resalte de teclas y cambio de sonido al silenciar.
-3. Completar precisión objetivo, confirmar «Progreso guardado» y avanzar.
-4. Cerrar sesión, entrar de nuevo y comprobar desbloqueo/resultados.
-5. Mi teclado → tres opciones → «No es mi teclado» → ASUS y otra marca. Ver avisos honestos sobre cobertura.
-6. Elegir mapa, calibrar símbolo, guardar con botón/Escape, recargar y comprobar persistencia.
-7. Probar Tab, foco, vista estrecha, sin scroll horizontal global y con scroll interno del teclado.
-8. Ver consola sin errores. Confirmar que data/ no es accesible por HTTP.
+Ejecuta un recorrido real sobre producción con dos cuentas temporales (`qa_live_*`) que se eliminan automáticamente al finalizar.
 
-## Pendiente
+## Alcance honesto
 
-No afirmar cobertura de todos los navegadores ni hardware. Faltan pruebas físicas en Firefox, Safari, Windows/macOS, teclados de cada variante, lectores de pantalla, teclas muertas e IME complejos. Un test con pulsaciones sintéticas no certifica un modelo de notebook. Las imágenes son esquemáticas; no hay fotos de modelos validadas.
+Las pruebas automatizadas no sustituyen hardware físico real de todos los modelos de notebook ni certifican combinaciones complejas de IME en todos los sistemas operativos.

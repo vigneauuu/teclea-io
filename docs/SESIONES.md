@@ -10,7 +10,7 @@ Crear un tutor interactivo de mecanografía con niveles, postura/manos, feedback
 
 - Inspección limitada del entorno: Python disponible y sin Node/npm. No se instalaron paquetes globales ni herramientas de música u otras tareas antiguas.
 - Elegido nombre provisional Teclario y stack Python estándar/SQLite/JS sin build para facilitar portabilidad.
-- DMI comercial identificó familia ASUS VivoBook X415DA/M415DA. No se recopilaron seriales ni se dedujo una variante regional.
+- DMI comercial identificó familia notebook de referencia (eliminado del catálogo público). No se recopilaron seriales ni se dedujo una variante regional.
 - Consultadas fuentes primarias MDN, QMK y OWASP; URLs y límites en FUENTES.md.
 - Implementados backend, registro/login/logout, sesiones, protección CSRF y progreso por cuenta.
 - Implementados curso de 10 pasos, práctica, teclado visual, manos por color, sonido, panel de progreso y selector/calibración.
@@ -73,28 +73,28 @@ El usuario pidió nombre Teclea.io, acceso mediante enlace desde cualquier lugar
 
 ### Publicación y continuidad
 
-Sitio registrado una sola vez, con identidad persistida en .openai/hosting.json y audiencia pública. URL asignada: https://teclea.beigebadge5.chatgpt.site. Empaquetado y comprobación alojada se registran en el siguiente cierre de este bloque. No confundir URL asignada con dominio .io propio, ni pruebas de preview con pruebas alojadas.
+Sitio registrado una sola vez, con identidad persistida en configuración heredada retirada y audiencia pública. URL asignada: [espejo heredado retirado]. Empaquetado y comprobación alojada se registran en el siguiente cierre de este bloque. No confundir URL asignada con dominio .io propio, ni pruebas de preview con pruebas alojadas.
 
 ## 2026-11-06 · Tercer bloque: Continuación en Antigravity, verificación alojada, capas del teclado y opciones de dominio
 
 ### Solicitud
 
-Terminar lo que quedó pendiente tras cortarse por límite de uso, evitar el enlace `*.chatgpt.site` y evaluar `teclea.io`, un dominio más económico o alternativas gratuitas (Vercel, Cloudflare o beneficios de estudiante).
+Terminar lo que quedó pendiente tras cortarse por límite de uso, evitar el enlace dominio heredado y evaluar `teclea.io`, un dominio más económico o alternativas gratuitas (Vercel, Cloudflare o beneficios de estudiante).
 
 ### Acciones y verificaciones
 
 1. **Verificación del sitio publicado (`scripts/smoke-live.mjs`):**
-   - Se ejecutó la prueba de humo completa contra `https://teclea.beigebadge5.chatgpt.site`, que había quedado interrumpida al cortarse la sesión anterior.
+   - Se ejecutó la prueba de humo completa contra `[espejo heredado retirado]`, que había quedado interrumpida al cortarse la sesión anterior.
    - Resultado `200 OK`: acceso público anónimo sin sesión de ChatGPT, registro de dos cuentas (`qa_live_*`), cookie `HttpOnly; Secure`, guardado y recuperación de preferencias/tutorial y lección 1 de Solo, aislamiento entre cuentas y duelo 1v1 completo con cuenta atrás, validación de pulsaciones y ganador compartido.
 2. **Capas avanzadas del teclado y catálogo de referencia (`web/keyboards.js`, `web/app.js`, `web/style.css`):**
    - Añadidas capas `Shift` y `AltGr` e indicadores visuales de **teclas muertas** (acentos/diacríticos) en los nueve mapas del catálogo.
    - Selector interactivo de capa (`Capa base`, `⇧ Shift`, `AltGr / ⌥`) en *Mi teclado* con calibración independiente por capa (`code`, `shift:code`, `altgr:code`).
-   - Ampliadas las fichas orientativas por marca (ASUS VivoBook X415DA/M415DA, Lenovo, HP, Apple) manteniendo clara la separación entre marca comercial, geometría física (ISO/ANSI) y distribución del sistema.
+   - Ampliadas las fichas orientativas por marca (notebook de referencia (eliminado del catálogo público), Lenovo, HP, Apple) manteniendo clara la separación entre marca comercial, geometría física (ISO/ANSI) y distribución del sistema.
 3. **Gestión de datos de cuenta (`cloud/api.mjs`, `web/app.js`, `cloud/tests/api.test.mjs`):**
    - Añadidos endpoints `/api/account/export` y `/api/account/delete` (con confirmación explícita de usuario y borrado en cascada en D1/SQLite) y botones en *Mi progreso*.
    - Actualizado `scripts/smoke-live.mjs` para limpiar las cuentas temporales al terminar cuando el endpoint está presente.
    - `npm test` (8 pruebas de integración sobre SQLite real) y `npm run build` aprobados en local.
-4. **Investigación de dominio y enlace limpio sin `chatgpt.site`:**
+4. **Investigación de dominio y enlace limpio sin dominio heredado:**
    - Consultados registros DNS para variantes de `teclea`:
      - **Libres (NXDOMAIN en DNS, sujeto a verificación en registrador):** `teclea.io`, `teclea.live`, `teclea.tech`, `teclea.software`, `teclea.studio`, `teclea.codes`, `teclea.xyz`, `teclea.online`, `teclea.site`, `tecleando.me`, `tecleando.dev`.
      - **Ocupados (con servidores NS activos):** `teclea.com`, `teclea.cl`, `teclea.me`, `teclea.dev`, `teclea.app`.
@@ -103,7 +103,7 @@ Terminar lo que quedó pendiente tras cortarse por límite de uso, evitar el enl
      - **Name.com** regala 1 año en extensiones como `.live`, `.software`, `.studio` (ej. **`teclea.live`** o **`teclea.studio`**).
      - **.TECH** regala 1 año de dominio `.tech` (ej. **`teclea.tech`**).
      - **Namecheap** regala 1 año de `.me` (ej. **`tecleando.me`**, ya que `teclea.me` tiene NS activos).
-   - **Alternativa 100 % gratuita e inmediata sin tarjeta ni dominio comprado:** desplegar este mismo Worker + D1 en una cuenta propia de Cloudflare (`npx wrangler login` y `npx wrangler deploy`) para obtener **`https://teclea.<tu-subdominio>.workers.dev`**, o en Vercel (`https://teclea.vercel.app`), eliminando por completo `chatgpt.site` de la URL.
+   - **Alternativa 100 % gratuita e inmediata sin tarjeta ni dominio comprado:** desplegar este mismo Worker + D1 en una cuenta propia de Cloudflare (`npx wrangler login` y `npx wrangler deploy`) para obtener **`https://teclea.<tu-subdominio>.workers.dev`**, o en Vercel (`https://teclea.vercel.app`), eliminando por completo dominio heredado de la URL.
 5. **Adaptación lista para Vercel (`vercel.json`, `api/teclea.mjs`, `cloud/vercel-entry.mjs`, `cloud/db-adapter.mjs`):**
    - Matías eligió la opción de **Vercel** (`teclea.vercel.app`) para guardar los cupones del Student Pack para un próximo proyecto.
    - Se implementó `api/teclea.mjs` y `vercel.json` junto con `cloud/db-adapter.mjs`, que soporta tanto una base SQLite/libSQL persistente en la nube mediante **Turso** (`TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`, con auto-migración inicial desde `drizzle/`) como fallback inmediato a `node:sqlite` en `/tmp/teclea-vercel.sqlite`.
@@ -147,7 +147,7 @@ Rediseñar la experiencia general:
 
 - **Duplicados de usuario:** el registro con un nombre existente (sin importar mayúsculas) responde 409 con `El usuario "<nombre>" ya existe. Inicia sesión o elige otro nombre.` Verificado en vivo contra `https://teclea-io.vercel.app` (200 la primera vez, 409 la segunda; cuenta de prueba borrada después).
 - **Interfaz:** eliminada la barra lateral. Tras iniciar sesión solo hay dos mitades de pantalla (Mecanografía / Jugar). «Elige tu teclado» aparece al entrar a Mecanografía la primera vez; dentro hay una franja superior mínima (Mecanografía, Jugar, Teclado, progreso, Salir) y un selector de clase.
-- **Intento fallido y revertido:** hacer que Vercel hiciera de proxy hacia el Worker `*.chatgpt.site` falló (Cloudflare devuelve 403 «DNS points to prohibited IP» a peticiones desde Vercel). Se eliminó ese código; Vercel vuelve a usar `cloud/db-adapter.mjs` directamente.
+- **Intento fallido y revertido:** hacer que Vercel hiciera de proxy hacia el Worker dominio heredado falló (Cloudflare devuelve 403 «DNS points to prohibited IP» a peticiones desde Vercel). Se eliminó ese código; Vercel vuelve a usar `cloud/db-adapter.mjs` directamente.
 - **LÍMITE IMPORTANTE:** sin `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`, Vercel guarda las cuentas en `/tmp` (SQLite), que **se borra cuando la función serverless se reinicia**. Cuentas y progreso NO son permanentes todavía.
 - **Pendiente para persistencia:** aceptar los términos de Turso en el navegador (`https://vercel.com/matiu3/~/integrations/accept-terms/tursocloud?source=cli`) y luego correr `vercel integration add tursocloud/database --name teclea-db` en la carpeta del proyecto; después `vercel deploy --prod --yes`. El adaptador crea las tablas solo.
 - GitHub: los commits están locales; la terminal no tiene credenciales para `git push`.

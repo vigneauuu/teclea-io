@@ -270,7 +270,7 @@ test('login rate limiting persists in the database', async t => {
   assert.equal((await a.req('login', { username: '', password: '' })).status, 400);
 });
 
-test('Vercel entry serves static UI, speed module and API routes over db-adapter', async t => {
+test('Vercel entry serves static UI, speed module and API routes over db-adapter', async _t => {
   const { handleVercelWebRequest } = await import('../vercel-entry.mjs');
   const home = await handleVercelWebRequest(new Request('https://teclea.vercel.app/'));
   assert.equal(home.status, 200);

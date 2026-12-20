@@ -1,31 +1,28 @@
-# Seguridad · versión pública
+# Seguridad · Teclea.io
 
-La versión activa es Worker + D1. El servidor Python y sus parámetros antiguos se conservan como prototipo y no se exponen a Internet.
+La aplicación se ejecuta sobre **Vercel + Turso** (`api/teclea.mjs`, `cloud/api.mjs` y `cloud/db-adapter.mjs`).
 
-## Cuentas
+## Cuentas y sesiones
 
-Usuario ASCII normalizado a minúsculas, 3–24 caracteres y restricción única en D1. Contraseña 10–128 caracteres. Scrypt con sal de 128 bits, N=16384, r=8, p=5, 64 bytes de salida y formato versionado `scrypt-v1`. Es un perfil de menor memoria recomendado por OWASP, apropiado para el límite de memoria del Worker; usa aproximadamente 16 MiB por operación y más trabajo de CPU. Se probó en Workerd, no solo en Node.
+- Usuario ASCII normalizado a minúsculas (`3–24` caracteres, `[a-z0-9_]`) con restricción única en base de datos.
+- Contraseña validada tanto en cliente como en servidor con los mismos requisitos (`8–128` caracteres).
+- Hash `scrypt` con sal aleatoria de 128 bits (`N=16384`, `r=8`, `p=5`, 64 bytes de salida, formato `scrypt-v1`).
+- Sesión opaca aleatoria de 256 bits; en base de datos solo se guarda su digest SHA-256. Token CSRF independiente por sesión.
+- Cookie `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS y validez de 7 días.
+- Recuperación de contraseña mediante **código de recuperación de un solo uso** (almacenado solo como hash salado) + cambio de contraseña autenticado + exportación JSON y borrado completo de cuenta en cascada.
 
-Sesión opaca aleatoria de 256 bits, solo digest SHA256 en la base; CSRF independiente por sesión. Cookie HttpOnly, SameSite=Lax, Secure bajo HTTPS, duración de siete días. Logout invalida la sesión en servidor. Datos por usuario autorizados en cada consulta. Las cuentas no necesitan correo ni nombre real.
+## Protección HTTP y abuso
 
-Origin del mismo origen para POST, JSON con límite de 20 KB, validación de campos, SQL parametrizado y escape de texto en UI. Rate limiting de login/registro y creación/unión de salas persistente en D1. Las claves de rate limit usan un digest de IP; no se guarda la IP en claro en las tablas de la app. Los registros del proveedor son un ámbito distinto de la app.
+- Validación de `Origin` en peticiones `POST`, límite de cuerpo JSON de 20 KB, consultas SQL parametrizadas y renderizado seguro con escape de HTML.
+- Rate limiting persistente en BD (clave con digest de IP/usuario) para autenticación, recuperación de cuenta, creación/unión de salas y polling/envío en duelos.
+- Encabezados `Content-Security-Policy` estricta de mismo origen (`script-src 'self'; style-src 'self'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Permissions-Policy` y `Strict-Transport-Security` en HTTPS.
+- Nunca se registran contraseñas, cookies, tokens CSRF ni códigos de recuperación en logs.
 
-CSP de mismo origen, encabezados nosniff/Referrer-Policy/Permissions-Policy y HSTS en respuestas HTTPS de API. No hay analytics ni recursos de terceros en la práctica. No registrar cuerpos, passwords, cookies, CSRF o credenciales de despliegue.
+## Duelos 1v1 y límites honestos
 
-## Online
+- Salas privadas por código aleatorio de 6 caracteres, máximo 2 participantes mediante inserción condicional y estado visible solo para participantes.
+- El servidor fija el texto, valida secuencias ordenadas de pulsaciones, calcula el ganador y aplica límite de tiempo (120 s) y ritmo máximo plausible.
+- Las salas expiradas, sesiones caducadas y registros viejos de rate limit se purgan periódicamente para evitar crecimiento descontrolado en Turso.
+- **Límite honesto:** el WPM y precisión de Aprender y Test de Velocidad son reportados por el navegador y se muestran estrictamente como **marcas personales**, nunca como ranking global ni certificación antifraude.
 
-Sala aleatoria por código, máximo dos miembros mediante inserción condicional, estado visible solo para participantes. Inicio compartido cuando ambos están listos y comprobado en servidor. Texto de referencia en servidor, eventos con secuencia creciente, reintentos idempotentes, actualización optimista condicionada a secuencia, ganador elegido mediante escritura condicional. Límite de tiempo común, abandono y rechazo de ritmo imposible.
-
-Esto limita manipulación sencilla, pero no impide clientes automatizados o herramientas que escriban a velocidad plausible. **No hay garantía antifraude ni ranking competitivo.** Solo continúa aceptando métricas declaradas por navegador y no debe usarse como certificación.
-
-## Datos y operación
-
-D1 alojada, D1 de preview en `.wrangler/` y SQLite Python en `data/` son bases independientes. No copiar cuentas locales a producción ni subirlas a GitHub. `.openai/hosting.json` contiene identidad y nombres lógicos, no secretos. Credenciales de fuente de Sites en memoria y stdin; nunca archivos, variables incluidas en la fuente ni argumentos de shell.
-
-Las salas caducan tras 15 minutos, las partidas tras 120 s. Se limpian sesiones vencidas al autenticar y salas antiguas al crear nuevas. Para una política estricta de retención hace falta mantenimiento programado con autorización y pruebas; actualmente la limpieza es oportunista, no un SLA de borrado.
-
-## Pendiente
-
-Recuperación de contraseña, exportación/borrado desde la interfaz, copias/restauración alojadas, auditoría de seguridad/privacidad, observabilidad y protección global ante abuso distribuido. No prometer disponibilidad ilimitada ni usar premios/identidad real con esta beta. Las ampliaciones del catálogo también requieren revisión de fuentes y derechos de imágenes.
-
-Referencias: [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), [Cloudflare Crypto](https://developers.cloudflare.com/workers/runtime-apis/nodejs/crypto/).
+Referencias: [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
