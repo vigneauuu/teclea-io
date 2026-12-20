@@ -33,10 +33,10 @@ const DEFAULT_PREFS = {
   sound: true,
   soundStyle: 'soft',
   showHands: true,
-  theme: 'light',
+  theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
   reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
   tutorialDone: true,
-  keyboardChosen: true,
+  keyboardChosen: false,
   freeStats: { bestWpm: 0, testsCompleted: 0, history: [] }
 };
 
@@ -157,7 +157,7 @@ async function savePrefs() {
       theme: prefs.theme,
       reducedMotion: prefs.reducedMotion,
       tutorialDone: true,
-      keyboardChosen: true,
+      keyboardChosen: !!prefs.keyboardChosen,
       custom: cleanCustomMap(prefs.custom),
       freeStats: prefs.freeStats
     });
@@ -456,7 +456,7 @@ function renderHomePage() {
     <section class="home-hero-card">
       <div class="home-hero-meta">
         <span class="eyebrow">${session.user ? `HOLA, ${session.user.username.toUpperCase()}` : 'MODO INVITADO · PROGRESO LOCAL'}</span>
-        <button type="button" class="summary-pill summary-pill-btn" data-view="settings">⚙ ${kb.layout().name} · ${kb.geometry().toUpperCase()}</button>
+        <button type="button" class="summary-pill summary-pill-btn" data-view="settings" title="Cambiar distribución o geometría en Ajustes">⚙ ${kb.layout().name} · ${kb.geometry().toUpperCase()}${!prefs.keyboardChosen ? ' · Auto' : ''}</button>
       </div>
       <h1>${doneCount === 0 ? 'Empieza la clase 1' : doneCount >= lessons.length ? 'Curso completado' : `Continuar clase ${nextIdx + 1}`}<span class="dot">.</span></h1>
       <p class="home-hero-sub">${
