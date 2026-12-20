@@ -15,7 +15,7 @@ La aplicación se ejecuta sobre **Vercel + Turso** (`api/teclea.mjs`, `cloud/api
 
 - Validación de `Origin` en peticiones `POST`, límite de cuerpo JSON de 20 KB, consultas SQL parametrizadas y renderizado seguro con escape de HTML (`renderHtml`).
 - Rate limiting persistente en BD (clave con digest de IP/usuario) para autenticación, recuperación de cuenta, cambio/borrado de cuenta, creación/unión de salas y polling/envío en duelos.
-- Encabezados aplicados en **todas** las respuestas (API, assets estáticos y 404): `Content-Security-Policy` estricta (`default-src 'self'; script-src 'self'; style-src 'self'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Permissions-Policy` y `Strict-Transport-Security` en HTTPS.
+- Encabezados aplicados en **todas** las respuestas (API, assets estáticos y 404): `Content-Security-Policy` estricta (`default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Permissions-Policy` y `Strict-Transport-Security` en HTTPS.
 - Nunca se registran contraseñas, cookies, tokens CSRF ni códigos de recuperación en logs.
 
 ## Duelos 1v1 y límites honestos

@@ -3,8 +3,8 @@
 ## 2026-12-20 · v1.2 (Licencias, CSS por pantalla, contraste AA y CI)
 
 - **Licencias:** `web/fonts/OFL.txt` con la SIL OFL 1.1 y avisos de copyright de Inter y JetBrains Mono.
-- **CSS por pantalla:** `pages.css` dividido en `home`, `lessons`, `speed`, `duel`, `progress`, `settings` y `mobile`, cargados desde `index.html` sin `@import`; capturas antes/después idénticas salvo la etiqueta del botón de tema.
-- **Contraste AA:** tokens corregidos (placeholders, bordes de inputs, texto verde y teclas en oscuro, botones deshabilitados), test E2E de contraste y tabla en `docs/PRUEBAS.md`.
+- **CSS por pantalla:** `pages.css` dividido en `home`, `lessons`, `speed`, `duel`, `progress`, `settings` y `mobile`, cargados desde `index.html` sin `@import` (orden validado por `verify-build.mjs`); capturas antes/después idénticas byte a byte (0 px) en escritorio (1280×800) y móvil (390×844), claro y oscuro.
+- **Contraste AA:** tokens corregidos en `tokens.css` (placeholders, bordes de inputs y de error `--danger-border`, texto verde y teclas en oscuro, botón peligro sólido `--danger-solid` en oscuro y tokens dedicados `--disabled-*` en lugar de `opacity`), test E2E de contraste con cálculo de opacidad efectiva y tabla exacta en `docs/PRUEBAS.md`.
 - **CI:** jobs `verify` y `e2e` separados, caché de navegadores Playwright, `timeout-minutes` y reporte como artifact al fallar.
 - **Git:** `.gitignore` cubre `*.sqlite`, `*.sqlite-wal` y `*.sqlite-shm`; revisión del historial documentada sin reescribirlo.
 - **README:** «Cómo lo construí» limitado a lo verificable y nueva sección «Qué aprendí».

@@ -168,17 +168,26 @@ test('contraste WCAG AA en 5 elementos clave en tema claro y oscuro', async ({ p
             a: 1
           };
         }
-        function effectiveBg(el) {
-          const layers = [];
+        function effectiveLayers(el) {
+          const chain = [];
           let cur = el;
           while (cur && cur.nodeType === 1) {
-            const bg = parseRgba(getComputedStyle(cur).backgroundColor);
-            if (bg && bg.a > 0) layers.push(bg);
+            const st = getComputedStyle(cur);
+            chain.push({
+              bg: parseRgba(st.backgroundColor),
+              opacity: Number(st.opacity ?? 1)
+            });
             cur = cur.parentElement;
           }
-          let acc = { r: 255, g: 255, b: 255, a: 1 };
-          for (let i = layers.length - 1; i >= 0; i--) acc = composite(layers[i], acc);
-          return acc;
+          let bg = { r: 255, g: 255, b: 255, a: 1 };
+          for (let i = chain.length - 1; i >= 0; i--) {
+            const { bg: layerBg, opacity } = chain[i];
+            if (layerBg && layerBg.a > 0) {
+              bg = composite({ ...layerBg, a: layerBg.a * opacity }, bg);
+            }
+          }
+          const totalOpacity = chain.reduce((acc, item) => acc * item.opacity, 1);
+          return { bg, totalOpacity };
         }
         function lum(c) {
           const toLin = v => {
@@ -191,8 +200,10 @@ test('contraste WCAG AA en 5 elementos clave en tema claro y oscuro', async ({ p
         if (!el) throw new Error(`Elemento no encontrado: ${sel}`);
         const cs = getComputedStyle(el, ps);
         const rawFg = parseRgba(cs[pr]);
-        const bg = effectiveBg(el);
-        const fg = rawFg && rawFg.a < 1 ? composite(rawFg, bg) : rawFg;
+        const pseudoOpacity = ps ? Number(cs.opacity ?? 1) : 1;
+        const { bg, totalOpacity } = effectiveLayers(el);
+        const fgAlpha = (rawFg ? rawFg.a : 1) * totalOpacity * pseudoOpacity;
+        const fg = rawFg ? composite({ ...rawFg, a: fgAlpha }, bg) : null;
         const l1 = lum(fg);
         const l2 = lum(bg);
         const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
@@ -237,12 +248,15 @@ test('contraste WCAG AA en 5 elementos clave en tema claro y oscuro', async ({ p
     const cardTagContrast = await measureContrast('.hub-tag');
     expect(cardTagContrast.ratio, `etiqueta tarjeta (${theme})`).toBeGreaterThanOrEqual(4.5);
 
-    // 3. Aprender: texto de teclas del teclado visual
+    // 3. Aprender: texto de teclas del teclado visual y nodo de clase deshabilitado
     await page.locator('[data-action="enter-typing"]').click();
     await expect(page.locator('.keyboard .key[data-code="KeyA"]')).toBeVisible();
 
     const keyContrast = await measureContrast('.keyboard .key[data-code="KeyA"]');
     expect(keyContrast.ratio, `texto de tecla (${theme})`).toBeGreaterThanOrEqual(4.5);
+
+    const disabledNodeContrast = await measureContrast('.level-node:disabled');
+    expect(disabledNodeContrast.ratio, `nodo deshabilitado (${theme})`).toBeGreaterThanOrEqual(4.5);
 
     // Limpia modo invitado para la siguiente iteración de tema
     await page.evaluate(() => sessionStorage.clear());

@@ -49,6 +49,13 @@
   transition: background 0.14s, border-color 0.14s, color 0.14s;
 }
 
+.level-node:disabled {
+  background: var(--disabled-bg);
+  border-color: var(--disabled-border);
+  border-style: dashed;
+  color: var(--disabled-ink);
+}
+
 .level-node:hover:not(:disabled) {
   background: var(--surface-tint);
   border-color: var(--lime-border);

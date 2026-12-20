@@ -35,7 +35,6 @@ button {
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.68;
 }
 
 input::placeholder,
@@ -215,9 +214,19 @@ kbd {
 }
 
 .button.button-danger-solid {
-  background: var(--danger);
+  background: var(--danger-solid);
   color: #fffefa;
-  border-color: var(--danger);
+  border-color: var(--danger-solid);
+}
+
+.button:disabled,
+.button.dark:disabled,
+.button.btn-guest:disabled,
+.button.button-danger:disabled,
+.button.button-danger-solid:disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-ink);
+  border-color: var(--disabled-border);
 }
 
 .text-button {
@@ -228,6 +237,10 @@ kbd {
   padding: 6px 8px;
   border-radius: 7px;
   transition: background 0.14s, color 0.14s;
+}
+
+.text-button:disabled {
+  color: var(--disabled-ink);
 }
 
 .text-button:hover:not(:disabled) {

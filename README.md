@@ -31,7 +31,7 @@ Cero dependencias de producción sobre **Node.js 22+**, desplegado en **Vercel +
 - `api/teclea.mjs`: función serverless de Vercel.
 - `drizzle/`: migraciones SQL aplicadas automáticamente al iniciar la base de datos.
 - `tests/`: pruebas end-to-end con Playwright (`tests/e2e.spec.mjs`).
-- `docs/`: documentación técnica ([API](docs/API.md), [Seguridad](docs/SEGURIDAD.md), [Catálogo](docs/CATALOGO.md), [Despliegue](docs/DESPLIEGUE.md), [Fuentes](docs/FUENTES.md), [Hoja de ruta](docs/ROADMAP.md), [Historial](docs/SESIONES.md)).
+- `docs/`: documentación técnica ([API](docs/API.md), [Seguridad](docs/SEGURIDAD.md), [Pruebas](docs/PRUEBAS.md), [Catálogo](docs/CATALOGO.md), [Despliegue](docs/DESPLIEGUE.md), [Fuentes](docs/FUENTES.md), [Hoja de ruta](docs/ROADMAP.md), [Historial](docs/SESIONES.md)).
 
 ## Cómo correrlo en local
 

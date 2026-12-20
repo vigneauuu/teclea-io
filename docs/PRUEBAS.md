@@ -22,7 +22,7 @@ npm run test:e2e
   1. Fuentes autoalojadas (`Inter Variable`), validación de contraseña, registro + código de recuperación, tema oscuro, completar Clase 1 con gráfica de PPM y resumen «Tu última sesión».
   2. Duelo 1v1 sincronizado entre dos contextos de navegador independientes.
   3. Pantalla móvil táctil (`390×844`) con enlace `?sala=ABC234` sin desborde horizontal.
-  4. Medición automática de contraste WCAG AA en 5 elementos clave (subtítulo del hero, etiquetas de tarjetas, texto de teclas, placeholders, mensaje de error y borde de input) en tema claro y oscuro.
+  4. Medición automática de contraste WCAG AA (considerando opacidad efectiva) en 5 elementos clave (subtítulo del hero, etiquetas de tarjetas, texto de teclas, placeholders, mensaje de error) además de borde de input y controles deshabilitados, en tema claro y oscuro.
 
 ## Auditoría de contraste WCAG 2.1 AA (`web/styles/tokens.css`)
 
@@ -40,11 +40,15 @@ Umbrales exigidos: **≥ 4.5:1** para texto normal y **≥ 3.0:1** para bordes d
 | Etiquetas de acento / eyebrow (`--accent` / `--surface-tint`) | 4.5:1 | `#3e6d36` / `#e8f1da` → **5.23:1** | `#98d474` / `#1b2d22` → **8.31:1** |
 | Placeholders (`--placeholder` / `--paper` y `--surface`) | 4.5:1 | `#506257` / `#f5f4ee` → **5.91:1** (`6.45:1`) | `#9ab0a0` / `#0f1512` → **8.00:1** (`7.30:1`) |
 | Mensaje de error (`--danger` / `--surface` y `--danger-bg`) | 4.5:1 | `#a91d14` / `#fffefa` → **7.24:1** (`6.12:1`) | `#ff9e95` / `#161f1b` → **8.49:1** (`7.68:1`) |
+| Botón peligro sólido (`#fffefa` / `--danger-solid`) | 4.5:1 | `#fffefa` / `#a91d14` → **7.24:1** | `#fffefa` / `#c73429` → **5.27:1** |
 | Botón primario (`#fffefa` / `--green`) | 4.5:1 | `#fffefa` / `#244d38` → **9.49:1** | `#fffefa` / `#2d6a45` → **6.38:1** |
-| Botón deshabilitado (`--ink` @ 0.68 / `--surface-alt`) | 4.5:1 | **4.87:1** | **7.01:1** |
+| Botones y nodos deshabilitados (`--disabled-ink` / `--disabled-bg`) | 4.5:1 | `#47584e` / `#e5e8dd` → **6.10:1** | `#9cb0a1` / `#1b241f` → **6.93:1** |
+| Botón de texto deshabilitado (`--disabled-ink` / `--surface`) | 4.5:1 | `#47584e` / `#fffefa` → **7.50:1** | `#9cb0a1` / `#161f1b` → **7.33:1** |
+| Borde de control deshabilitado (`--disabled-border` / `--surface` y `--paper`) | 3.0:1 | `#838f7f` / `#fffefa` → **3.36:1** (`3.07:1`) | `#5b7164` / `#161f1b` → **3.20:1** (`3.51:1`) |
 | Texto de teclas estándar (`--key-ink` / `--key-bg`) | 4.5:1 | `#35473d` / `#fffefa` → **9.82:1** | `#e8f1ea` / `#1e2a24` → **12.89:1** |
-| Texto de teclas por dedo (`--key-ink` / `--f0..--f8`) | 4.5:1 | **6.94:1 – 7.84:1** | **6.60:1 – 7.83:1** |
+| Paleta de dedos (`--key-ink` / `--f0..--f8`, usada en `.key::before`) | 4.5:1 | **6.94:1 – 7.84:1** | **6.60:1 – 7.83:1** |
 | Borde de inputs (`--line-strong` / `--paper` y `--surface`) | 3.0:1 | `#7b8876` / `#f5f4ee` → **3.39:1** (`3.70:1`) | `#627a6c` / `#0f1512` → **3.98:1** (`3.63:1`) |
+| Borde de error (`--danger-border` / `--surface` y `--paper`) | 3.0:1 | `#c45448` / `#fffefa` → **4.42:1** (`4.05:1`) | `#d4665c` / `#161f1b` → **4.70:1** (`5.15:1`) |
 | Borde destacado hero (`--lime-border` / `--paper`) | 3.0:1 | `#6a8a3f` / `#f5f4ee` → **3.58:1** | `#82b54a` / `#0f1512` → **7.62:1** |
 | Anillo de foco (`:focus-visible`, `--accent` / `--paper`) | 3.0:1 | `#3e6d36` / `#f5f4ee` → **5.53:1** | `#98d474` / `#0f1512` → **10.56:1** |
 

@@ -45,10 +45,18 @@ for (const file of styleFiles) {
     throw new Error(`No se permite @import en ${route}; cárgalo desde web/index.html.`);
   }
 }
+const linkedStyles = [];
 for (const match of indexHtml.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)) {
   const href = match[1];
+  linkedStyles.push(href);
   if (!staticMap[href]) {
     throw new Error(`Hoja referenciada en web/index.html no está en staticMap: ${href}`);
+  }
+}
+const requiredOrder = ['/styles/tokens.css', '/styles/base.css', '/styles/components.css', '/styles/pages.css'];
+for (let i = 0; i < requiredOrder.length; i++) {
+  if (linkedStyles[i] !== requiredOrder[i]) {
+    throw new Error(`Orden de hojas en web/index.html inválido en posición ${i + 1}: esperado ${requiredOrder[i]}, encontrado ${linkedStyles[i] || 'ninguno'}.`);
   }
 }
 
