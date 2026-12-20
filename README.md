@@ -78,4 +78,5 @@ Este proyecto fue desarrollado con apoyo de asistentes de IA (por eso el reposit
 
 ## Licencia
 
-MIT © 2026 Matías Vigneau — ver [LICENSE](LICENSE).
+Código fuente: MIT © 2026 Matías Vigneau — ver [LICENSE](LICENSE).
+Tipografías autoalojadas (`Inter Variable` y `JetBrains Mono Variable`): SIL Open Font License 1.1 — ver [web/fonts/OFL.txt](web/fonts/OFL.txt).
