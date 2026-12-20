@@ -137,15 +137,48 @@ test('móvil táctil con enlace de duelo (?sala=ABC234) muestra aviso amable sin
 
   try {
     await page.goto('/?sala=ABC234');
-    await expect(page.locator('.mobile-hero-card h1')).toContainText('Para practicar necesitas un computador con teclado');
+    await expect(page.locator('.mobile-hero-card h1')).toContainText('Para practicar necesitas un teclado físico');
     await expect(page.locator('.mobile-invite-code')).toHaveText('ABC234');
-    await expect(page.locator('.mobile-touch-kb')).toBeVisible();
+    const demo = page.getByRole('region', { name: 'Explora qué dedo usa cada tecla' });
+    await expect(demo).toBeVisible();
+    await expect(page.locator('.mobile-invite-card ~ .mobile-actions')).toBeVisible();
+    expect(await page.locator('.mobile-invite-code').evaluate(el =>
+      el.getBoundingClientRect().bottom < document.querySelector('#mobile-guide').getBoundingClientRect().top
+    )).toBe(true);
+    await expect(page.locator('.cursor, #mobile-demo-target, #demo-input, textarea')).toHaveCount(0);
+    await expect(page.getByText('teclea a tu ritmo')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Copiar enlace para abrir en PC' })).toBeVisible();
+    await expect(demo.getByRole('button')).toHaveCount(28);
+    for (const [key, digit, name] of [['E', '2', 'Medio izquierdo'], ['Ñ', '8', 'Meñique derecho'], ['Espacio', '4', 'Cualquiera de los pulgares']]) {
+      const button = demo.getByRole('button', { name: key, exact: true });
+      await button.tap();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(demo.locator('#mobile-demo-tip')).toHaveText(name);
+      await expect(demo.locator(`[data-digit="${digit}"].active`)).toHaveCount(digit === '4' ? 2 : 1);
+    }
+    expect(await demo.getByRole('button').evaluateAll(keys =>
+      keys.every(k => k.offsetWidth >= 44 && k.offsetHeight >= 44)
+    )).toBe(true);
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
+    await page.getByRole('button', { name: /Tengo un teclado físico conectado/ }).tap();
+    await expect(page.locator('.mobile-shell')).toHaveCount(0);
+    await expect(page.locator('#demo-target .cursor')).toHaveCount(1);
   } finally {
     await mobileCtx.close();
   }
+});
+
+test('el escritorio conserva la práctica con cursor y responde al teclado', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.mobile-shell')).toHaveCount(0);
+  const target = page.locator('#demo-target');
+  const first = await target.locator('.cursor').innerText();
+  await page.locator('#demo-zone').click();
+  await page.keyboard.type(first);
+  await expect(target.locator('.typed')).toHaveText(first);
+  await expect(target.locator('.cursor')).toHaveCount(1);
 });
 
 test('contraste WCAG AA en 5 elementos clave en tema claro y oscuro', async ({ page }) => {

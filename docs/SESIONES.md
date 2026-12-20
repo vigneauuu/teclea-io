@@ -1,5 +1,9 @@
 # Historial de cambios · Teclea.io
 
+## Guía táctil de digitación
+
+En el celular cambié la frase de prueba por una guía de manos. Al tocar una letra se destaca su dedo y al tocar espacio se muestran los dos pulgares. Dejé el código de sala junto al botón para copiarlo y un enlace al GIF de la clase. Amplié las pruebas de Playwright para cubrir la guía y la práctica con teclado.
+
 ## 2026-12-20 · v1.2 (Licencias, CSS por pantalla, contraste AA y CI)
 
 - **Licencias:** `web/fonts/OFL.txt` con la SIL OFL 1.1 y avisos de copyright de Inter y JetBrains Mono.

@@ -14,7 +14,7 @@
 2. **Aprender (18 clases en 7 unidades):** desde la fila guía (`ASDF · JKLÑ`) hasta párrafos completos con tildes, signos de puntuación, mayúsculas y números, con manos vectoriales superpuestas, feedback animado y gráfica SVG de PPM al terminar cada clase.
 3. **Test de Velocidad:** pruebas libres (`15s`, `30s`, `60s`, `25` o `50` palabras) con textos en español, tildes/signos y fragmentos de código, guardando marcas personales.
 4. **Duelo 1v1 Online:** salas privadas por código de 6 caracteres o enlace (`?sala=CODIGO`), cuenta atrás sincronizada y resultado validado por el servidor.
-5. **Soporte móvil honesto:** al ser una aplicación pensada para teclado físico, en pantallas táctiles muestra una presentación amable con demo táctil, botón para copiar el enlace (y el código de sala si llegó por invitación `?sala=`) para continuar en un computador.
+5. **Exploración en el celular.** Toca una letra para ver la mano y el dedo que le corresponden. Si tienes un teclado conectado puedes abrir la práctica. Si vienes de una invitación, el código aparece arriba y puedes copiar el enlace completo para usarlo en el PC.
 
 ## Límites honestos
 

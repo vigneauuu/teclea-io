@@ -21,8 +21,9 @@ npm run test:e2e
 - `npm run test:e2e`: suite con Playwright (`tests/e2e.spec.mjs`) contra el servidor local:
   1. Fuentes autoalojadas (`Inter Variable`), validación de contraseña, registro + código de recuperación, tema oscuro, completar Clase 1 con gráfica de PPM y resumen «Tu última sesión».
   2. Duelo 1v1 sincronizado entre dos contextos de navegador independientes.
-  3. Pantalla móvil táctil (`390×844`) con enlace `?sala=ABC234` sin desborde horizontal.
-  4. Medición automática de contraste WCAG AA (considerando opacidad efectiva) en 5 elementos clave (subtítulo del hero, etiquetas de tarjetas, texto de teclas, placeholders, mensaje de error) además de borde de input y controles deshabilitados, en tema claro y oscuro.
+  3. Pantalla móvil táctil (`390×844`) con enlace `?sala=ABC234`, sin cursor ni desborde horizontal. La guía muestra el dedo y la mano, y permite abrir la práctica con teclado conectado.
+  4. Práctica en escritorio con cursor y primera letra escrita con el teclado.
+  5. Medición automática de contraste WCAG AA (considerando opacidad efectiva) en 5 elementos clave (subtítulo del hero, etiquetas de tarjetas, texto de teclas, placeholders, mensaje de error) además de borde de input y controles deshabilitados, en tema claro y oscuro.
 
 ## Auditoría de contraste WCAG 2.1 AA (`web/styles/tokens.css`)
 

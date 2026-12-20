@@ -1,20 +1,29 @@
 import { finger, fingerNames } from './keyboards.js';
-import { $, html, raw, renderHtml } from './dom.js';
-import { formatTypingHtml } from './metrics.js';
+import { $, html, renderHtml } from './dom.js';
 
-const DEMO_WORD = 'teclea a tu ritmo';
 const TOUCH_ROWS = [
   ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
   ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ñ'],
   ['z', 'x', 'c', 'v', 'b', 'n', 'm', ' ']
 ];
 
-const CHAR_TO_CODE = {
-  a: 'KeyA', b: 'KeyB', c: 'KeyC', d: 'KeyD', e: 'KeyE', f: 'KeyF', g: 'KeyG',
-  h: 'KeyH', i: 'KeyI', j: 'KeyJ', k: 'KeyK', l: 'KeyL', m: 'KeyM', n: 'KeyN',
-  o: 'KeyO', p: 'KeyP', q: 'KeyQ', r: 'KeyR', s: 'KeyS', t: 'KeyT', u: 'KeyU',
-  v: 'KeyV', w: 'KeyW', x: 'KeyX', y: 'KeyY', z: 'KeyZ', ñ: 'Semicolon', ' ': 'Space'
-};
+function fingerFor(ch) {
+  const code = ch === ' ' ? 'Space' : ch === 'ñ' ? 'Semicolon' : `Key${ch.toUpperCase()}`;
+  return finger(code);
+}
+
+// En la barra espaciadora se puede usar cualquiera de los dos pulgares.
+function hand(right) {
+  return html`<svg class="mobile-hand" viewBox="0 0 66 72" aria-hidden="true">
+    <g transform="${right ? 'translate(66 0) scale(-1 1)' : ''}">
+      <path d="M3 33h44v18l-6 17H14L3 51Z" />
+      ${[18, 8, 3, 10].map((y, i) =>
+        html`<rect data-digit="${right ? 8 - i : i}" x="${3 + 11 * i}" y="${y}" width="10" height="${42 - y}" rx="5" />`
+      )}
+      <path data-digit="4" d="M37 53l16-19c6-7 14-1 9 7L45 63Z" />
+    </g>
+  </svg>`;
+}
 
 export function isTouchDeviceWithoutDesktop() {
   if (sessionStorage.getItem('teclea-desktop-override') === '1') return false;
@@ -24,20 +33,17 @@ export function isTouchDeviceWithoutDesktop() {
 }
 
 export function createMobileNotice({ getPrefs, getInviteCode, notify, tone, onToggleTheme, onContinueAnyway }) {
-  let demoPos = 0;
-  let lastTip = 'Toca las teclas de colores para ver qué dedo corresponde a cada letra.';
+  let selected = 'f';
 
   function updateDemo() {
-    const target = $('#mobile-demo-target');
-    const tip = $('#mobile-demo-tip');
-    if (target) {
-      const done = DEMO_WORD.slice(0, demoPos);
-      renderHtml(target, raw(formatTypingHtml(DEMO_WORD, demoPos, [...done], Infinity, demoPos - 1)));
-    }
-    if (tip) tip.textContent = lastTip;
-    const expectedChar = DEMO_WORD[demoPos] || '';
+    const id = fingerFor(selected);
+    $('#mobile-demo-key').textContent = selected === ' ' ? 'Espacio' : selected.toUpperCase();
+    $('#mobile-demo-tip').textContent = id === 4 ? 'Cualquiera de los pulgares' : fingerNames[id];
+    document.querySelectorAll('.mobile-hand [data-digit]').forEach(digit => {
+      digit.classList.toggle('active', Number(digit.dataset.digit) === id);
+    });
     document.querySelectorAll('.mobile-touch-key').forEach(btn => {
-      btn.classList.toggle('next', btn.dataset.touchKey === expectedChar);
+      btn.setAttribute('aria-pressed', String(btn.dataset.touchKey === selected));
     });
   }
 
@@ -55,54 +61,40 @@ export function createMobileNotice({ getPrefs, getInviteCode, notify, tone, onTo
         </header>
 
         <main class="mobile-main">
-          ${hasInvite
-            ? html`<section class="card mobile-invite-card" aria-label="Invitación a duelo">
-                <span class="eyebrow">INVITACIÓN A DUELO 1V1</span>
-                <div class="mobile-invite-code">${inviteCode}</div>
-                <p>Te invitaron a una carrera en tiempo real. Copia el enlace o el código y ábrelo en un computador con teclado para entrar directo a la sala.</p>
-                <div class="mobile-actions">
-                  <button type="button" class="button dark btn-lg" data-mobile-action="copy-link">Copiar enlace de la sala</button>
-                  <button type="button" class="button" data-mobile-action="copy-code">Copiar código (${inviteCode})</button>
-                </div>
-              </section>`
-            : ''}
-
           <section class="card mobile-hero-card">
-            <span class="eyebrow">ESCUELA DE MECANOGRAFÍA EN ESPAÑOL</span>
-            <h1>Para practicar necesitas un computador con teclado<span class="dot">.</span></h1>
-            <p class="mobile-lead">
-              <strong>Teclea.io</strong> te enseña a escribir sin mirar el teclado con 18 clases progresivas, guía visual de dedos, test de velocidad y duelos 1v1 en vivo.
-            </p>
+            <span class="eyebrow">ESCUELA DE MECANOGRAFÍA</span>
+            <h1>Para practicar necesitas un teclado físico<span class="dot">.</span></h1>
+            ${hasInvite
+              ? html`<div class="mobile-invite-card" aria-label="Invitación a duelo">
+                  <span>Sala de duelo</span>
+                  <strong class="mobile-invite-code">${inviteCode}</strong>
+                  <button type="button" class="text-button" data-mobile-action="copy-code">Copiar código</button>
+                </div>`
+              : ''}
             <div class="mobile-actions">
               <button type="button" class="button dark btn-xl" data-mobile-action="copy-link">Copiar enlace para abrir en PC</button>
+              <button type="button" class="text-button" data-mobile-action="continue-anyway">Tengo un teclado físico conectado →</button>
             </div>
           </section>
 
-          <section class="card mobile-demo-card" aria-label="Demo visual interactiva">
-            <div class="mobile-demo-head">
-              <span class="eyebrow">DEMO VISUAL CON TECLADO TÁCTIL</span>
-              <button type="button" class="text-button" data-mobile-action="reset-demo">↻ Reiniciar</button>
-            </div>
+          <section class="card mobile-demo-card" aria-labelledby="mobile-guide">
+            <h2 id="mobile-guide">Explora qué dedo usa cada tecla</h2>
             <div class="mobile-demo-screen">
-              <p class="target mobile-demo-target" id="mobile-demo-target"></p>
+              ${hand(false)}
+              <div role="status" aria-atomic="true">
+                <strong id="mobile-demo-key"></strong>
+                <span id="mobile-demo-tip"></span>
+              </div>
+              ${hand(true)}
             </div>
-            <p class="microcopy" id="mobile-demo-tip">${lastTip}</p>
             <div class="mobile-touch-kb" role="group" aria-label="Teclado táctil de demostración">
-              ${TOUCH_ROWS.map(
-                row =>
-                  html`<div class="mobile-touch-row">${row.map(ch => {
-                    const code = CHAR_TO_CODE[ch] || 'Space';
-                    const f = finger(code);
-                    const isSpace = ch === ' ';
-                    return html`<button type="button" class="mobile-touch-key finger-${f} ${isSpace ? 'is-space' : ''}" data-touch-key="${ch}" aria-label="${isSpace ? 'Espacio' : ch}">${isSpace ? 'Espacio' : ch}</button>`;
-                  })}</div>`
-              )}
+              ${TOUCH_ROWS.map(row => html`<div class="mobile-touch-row">${row.map(ch => {
+                const label = ch === ' ' ? 'Espacio' : ch.toUpperCase();
+                return html`<button type="button" class="mobile-touch-key finger-${fingerFor(ch)} ${ch === ' ' ? 'is-space' : ''}" data-touch-key="${ch}" aria-label="${label}">${label}</button>`;
+              })}</div>`)}
             </div>
+            <a class="mobile-class" href="https://github.com/vigneauuu/teclea-io/blob/main/docs/practice-demo.gif" target="_blank" rel="noopener noreferrer">Ver cómo se ve la clase</a>
           </section>
-
-          <div class="mobile-footer">
-            <button type="button" class="text-button" data-mobile-action="continue-anyway">Tengo un teclado físico conectado →</button>
-          </div>
         </main>
       </div>`
     );
@@ -112,23 +104,8 @@ export function createMobileNotice({ getPrefs, getInviteCode, notify, tone, onTo
 
   async function handleAction(b) {
     if (b.dataset.touchKey !== undefined) {
-      const ch = b.dataset.touchKey;
-      const code = CHAR_TO_CODE[ch] || 'Space';
-      const fIdx = finger(code);
-      const expected = DEMO_WORD[demoPos];
-      const ok = ch === expected;
-      tone(!ok);
-      if (ok) {
-        demoPos++;
-        if (demoPos >= DEMO_WORD.length) {
-          lastTip = '¡Completado! En tu computador practicarás con las 10 teclas guía y tus manos en pantalla.';
-          demoPos = 0;
-        } else {
-          lastTip = `Bien: "${ch === ' ' ? 'Espacio' : ch}" se pulsa con ${fingerNames[fIdx]}.`;
-        }
-      } else {
-        lastTip = `La siguiente tecla resaltada es "${expected === ' ' ? 'Espacio' : expected}" (${fingerNames[finger(CHAR_TO_CODE[expected] || 'Space')]}).`;
-      }
+      selected = b.dataset.touchKey;
+      tone(false);
       updateDemo();
       return true;
     }
@@ -154,11 +131,6 @@ export function createMobileNotice({ getPrefs, getInviteCode, notify, tone, onTo
         }
         return true;
       }
-      case 'reset-demo':
-        demoPos = 0;
-        lastTip = 'Toca las teclas de colores para ver qué dedo corresponde a cada letra.';
-        updateDemo();
-        return true;
       case 'toggle-theme':
         await onToggleTheme();
         render();
