@@ -320,6 +320,9 @@ export function createLessons({
     stopTimer();
     const st = $('#practice-status');
     if (st) st.textContent = 'Completada · Pulsa Enter ↵';
+    const hintEl = $('#finger-hint');
+    if (hintEl) hintEl.textContent = '¡Clase terminada! Pulsa Enter ↵';
+    kb.syncKeyboardVisuals(null, false, getPrefs().showHands);
     const duration = Math.max(1, (performance.now() - started) / 1000);
     const accuracy = computeAccuracy(position, errors);
     const wpm = computeWpm(position, duration);

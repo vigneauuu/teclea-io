@@ -504,7 +504,7 @@ function renderHomePage() {
     ${!session.user
       ? html`<div class="guest-strip">
           <span>Estás practicando en <b>modo invitado</b>. Tu progreso se guarda en este navegador.</span>
-          <button type="button" class="button dark" data-action="open-auth-register">Crear cuenta gratis para guardar en la nube ↗</button>
+          <button type="button" class="button dark" data-action="open-auth-register">Crear cuenta gratis ↗</button>
         </div>`
       : ''}
   </div>`;

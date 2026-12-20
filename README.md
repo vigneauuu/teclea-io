@@ -8,6 +8,10 @@ Sitio público en producción (Vercel + Turso): **https://teclea-io.vercel.app**
 
 ![Vista principal de Teclea.io](docs/preview.png)
 
+### Duelo 1v1 en vivo
+
+![Demo de un duelo 1v1 en Teclea.io](docs/duel-demo.gif)
+
 ## Funcionalidades principales
 
 - **Aprender (18 clases en 7 unidades):** curso progresivo desde la fila guía hasta párrafos con tildes, puntuación, mayúsculas y números. Incluye manos vectoriales translúcidas superpuestas sobre tu teclado, sonido opcional (suave/mecánico/silencio), gráfica de PPM al terminar cada clase y flujo sin mouse (`Tab` reinicia, `Enter` continúa).

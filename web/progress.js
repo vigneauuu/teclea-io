@@ -58,7 +58,10 @@ export function createProgressAndSettings({
       <section class="card progress-list">
         <div class="section-top">
           <h2>Historial del curso</h2>
-          <span class="tag">${p.reduce((a, x) => a + (x.attempts || 1), 0)} INTENTOS</span>
+          ${(() => {
+            const totalAttempts = p.reduce((a, x) => a + (x.attempts || 1), 0);
+            return html`<span class="tag">${totalAttempts} ${totalAttempts === 1 ? 'INTENTO' : 'INTENTOS'}</span>`;
+          })()}
         </div>
         ${p.length
           ? html`<div class="table-scroll"><table><thead><tr><th>Clase</th><th>Mejor precisión</th><th>Mejor ritmo</th><th>Estado</th></tr></thead><tbody>${p.map(
