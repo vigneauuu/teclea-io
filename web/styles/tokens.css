@@ -18,7 +18,7 @@
   --font-sans: 'Inter Variable', Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
-  /* Light theme (WCAG AA >= 4.5:1) */
+  /* Light theme (WCAG AA >= 4.5:1 text, >= 3:1 UI borders/focus) */
   --paper: #f5f4ee;
   --surface: #fffefa;
   --surface-alt: #ecefe4;
@@ -26,12 +26,14 @@
   --ink: #182c25;
   --ink-soft: #31483e;
   --muted: #4a5b51;
+  --placeholder: #506257;
   --line: #d8ddd0;
-  --line-strong: #bcc5b0;
+  --line-strong: #7b8876;
   --green: #244d38;
   --green-hover: #1b3d2b;
+  --green-text: #244d38;
   --lime: #d4eb9f;
-  --lime-border: #8fb15d;
+  --lime-border: #6a8a3f;
   --lime-ink: #1b3620;
   --accent: #3e6d36;
   --danger: #a91d14;
@@ -87,10 +89,12 @@
   --ink: #eef3ec;
   --ink-soft: #c5d3c8;
   --muted: #a2b3a6;
+  --placeholder: #9ab0a0;
   --line: #293830;
-  --line-strong: #3b5044;
+  --line-strong: #627a6c;
   --green: #2d6a45;
   --green-hover: #245738;
+  --green-text: #8ed87c;
   --lime: #a9db6b;
   --lime-border: #82b54a;
   --lime-ink: #112416;
@@ -105,17 +109,17 @@
   --key-bg: #1e2a24;
   --key-border: #314238;
   --key-shadow: #090f0c;
-  --key-ink: #d5e2d7;
+  --key-ink: #e8f1ea;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
-  --f0: #7f5748;
-  --f1: #7d7044;
-  --f2: #5b7246;
-  --f3: #3e6b58;
-  --f4: #4d5a52;
-  --f5: #3e6b58;
-  --f6: #5b7246;
-  --f7: #7d7044;
-  --f8: #7f5748;
+  --f0: #664236;
+  --f1: #5c522c;
+  --f2: #445a33;
+  --f3: #2f5747;
+  --f4: #3e4c45;
+  --f5: #2f5747;
+  --f6: #445a33;
+  --f7: #5c522c;
+  --f8: #664236;
   color-scheme: dark;
 }

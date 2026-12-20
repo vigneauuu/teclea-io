@@ -136,7 +136,7 @@
   border-radius: var(--radius-pill);
   background: var(--surface-alt);
   border: 1px solid var(--line);
-  color: var(--green);
+  color: var(--green-text);
   font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -262,7 +262,7 @@
 }
 
 .racer-state.is-ready {
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .racer-progress {
@@ -387,7 +387,7 @@
 }
 
 #race-key-hint {
-  color: var(--green);
+  color: var(--green-text);
   font-weight: 650;
 }
 

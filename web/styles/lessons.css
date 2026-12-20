@@ -20,7 +20,7 @@
 }
 
 .level-graph-top b {
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .level-graph-pct {
@@ -58,7 +58,7 @@
 .level-node.done {
   background: var(--surface-tint);
   border-color: var(--lime-border);
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .level-node.current {
@@ -152,7 +152,7 @@
 
 .finger-badge strong {
   font-size: 14.5px !important;
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .status {

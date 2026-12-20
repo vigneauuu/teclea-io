@@ -130,7 +130,7 @@
   bottom: 16px;
   font-size: 11.5px;
   font-weight: 650;
-  color: var(--green);
+  color: var(--green-text);
 }
 
 summary {
@@ -198,7 +198,7 @@ summary span {
   padding: 4px 9px;
   border-radius: 6px;
   font-size: 11px;
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .layer-tabs {

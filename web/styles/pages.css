@@ -102,7 +102,7 @@
   gap: 10px 18px;
   font-size: 13px;
   font-weight: 550;
-  color: var(--green);
+  color: var(--green-text);
 }
 
 :root[data-theme='dark'] .auth-features {
@@ -186,8 +186,8 @@
 }
 
 .auth-panel input::placeholder {
-  color: var(--muted);
-  opacity: 0.78;
+  color: var(--placeholder);
+  opacity: 1;
 }
 
 .auth-panel form > small {
@@ -290,7 +290,7 @@
   }
   .bottom-nav-item.active {
     background: var(--surface-tint);
-    color: var(--green);
+    color: var(--green-text);
   }
   :root[data-theme='dark'] .bottom-nav-item.active {
     color: var(--lime);

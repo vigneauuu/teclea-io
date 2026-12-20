@@ -147,3 +147,104 @@ test('móvil táctil con enlace de duelo (?sala=ABC234) muestra aviso amable sin
     await mobileCtx.close();
   }
 });
+
+test('contraste WCAG AA en 5 elementos clave en tema claro y oscuro', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  async function measureContrast(selector, { pseudo = null, prop = 'color' } = {}) {
+    return page.evaluate(
+      ({ sel, ps, pr }) => {
+        function parseRgba(str) {
+          const m = str && str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+          if (!m) return null;
+          return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: m[4] === undefined ? 1 : Number(m[4]) };
+        }
+        function composite(fg, bg) {
+          const a = fg.a;
+          return {
+            r: Math.round(fg.r * a + bg.r * (1 - a)),
+            g: Math.round(fg.g * a + bg.g * (1 - a)),
+            b: Math.round(fg.b * a + bg.b * (1 - a)),
+            a: 1
+          };
+        }
+        function effectiveBg(el) {
+          const layers = [];
+          let cur = el;
+          while (cur && cur.nodeType === 1) {
+            const bg = parseRgba(getComputedStyle(cur).backgroundColor);
+            if (bg && bg.a > 0) layers.push(bg);
+            cur = cur.parentElement;
+          }
+          let acc = { r: 255, g: 255, b: 255, a: 1 };
+          for (let i = layers.length - 1; i >= 0; i--) acc = composite(layers[i], acc);
+          return acc;
+        }
+        function lum(c) {
+          const toLin = v => {
+            const s = v / 255;
+            return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+          };
+          return 0.2126 * toLin(c.r) + 0.7152 * toLin(c.g) + 0.0722 * toLin(c.b);
+        }
+        const el = document.querySelector(sel);
+        if (!el) throw new Error(`Elemento no encontrado: ${sel}`);
+        const cs = getComputedStyle(el, ps);
+        const rawFg = parseRgba(cs[pr]);
+        const bg = effectiveBg(el);
+        const fg = rawFg && rawFg.a < 1 ? composite(rawFg, bg) : rawFg;
+        const l1 = lum(fg);
+        const l2 = lum(bg);
+        const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        return { ratio: Math.round(ratio * 100) / 100, fg: cs[pr], bg: `rgb(${bg.r}, ${bg.g}, ${bg.b})` };
+      },
+      { sel: selector, ps: pseudo, pr: prop }
+    );
+  }
+
+  for (const theme of ['light', 'dark']) {
+    // 1. Portada: placeholder, borde de input y mensaje de error
+    await page.goto('/');
+    await expect(page.locator('#gate-form')).toBeVisible();
+    const currentTheme = await page.locator('html').getAttribute('data-theme');
+    if (currentTheme !== theme) {
+      await page.locator('[data-auth-action="toggle-theme"]').click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    }
+
+    await page.locator('[data-auth="register"]').click();
+    await page.locator('#username').fill('ana_aa');
+    await page.locator('#password').fill('1234');
+    await page.locator('#gate-form button[type="submit"]').click();
+    await expect(page.locator('#auth-error')).toContainText('8');
+
+    const placeholderContrast = await measureContrast('#username', { pseudo: '::placeholder' });
+    expect(placeholderContrast.ratio, `placeholder (${theme})`).toBeGreaterThanOrEqual(4.5);
+
+    const errorContrast = await measureContrast('#auth-error');
+    expect(errorContrast.ratio, `mensaje de error (${theme})`).toBeGreaterThanOrEqual(4.5);
+
+    const inputBorderContrast = await measureContrast('#username', { prop: 'borderTopColor' });
+    expect(inputBorderContrast.ratio, `borde input (${theme})`).toBeGreaterThanOrEqual(3.0);
+
+    // 2. Inicio (modo invitado): subtítulo del hero y etiquetas de tarjetas
+    await page.locator('[data-action="enter-guest"]').click();
+    await expect(page.locator('.home-hero-sub')).toBeVisible();
+
+    const heroSubContrast = await measureContrast('.home-hero-sub');
+    expect(heroSubContrast.ratio, `subtítulo hero (${theme})`).toBeGreaterThanOrEqual(4.5);
+
+    const cardTagContrast = await measureContrast('.hub-tag');
+    expect(cardTagContrast.ratio, `etiqueta tarjeta (${theme})`).toBeGreaterThanOrEqual(4.5);
+
+    // 3. Aprender: texto de teclas del teclado visual
+    await page.locator('[data-action="enter-typing"]').click();
+    await expect(page.locator('.keyboard .key[data-code="KeyA"]')).toBeVisible();
+
+    const keyContrast = await measureContrast('.keyboard .key[data-code="KeyA"]');
+    expect(keyContrast.ratio, `texto de tecla (${theme})`).toBeGreaterThanOrEqual(4.5);
+
+    // Limpia modo invitado para la siguiente iteración de tema
+    await page.evaluate(() => sessionStorage.clear());
+  }
+});

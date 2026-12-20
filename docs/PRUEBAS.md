@@ -6,17 +6,47 @@
 npm run lint
 npm test
 npm run build
+npm run test:e2e
 ```
 
-- `npm run lint`: ESLint sobre `api/`, `cloud/`, `web/` y `scripts/`.
-- `npm test`: suite con `node:test` cubriendo:
+- `npm run lint`: ESLint sobre `api/`, `cloud/`, `web/`, `scripts/`, `tests/` y `playwright.config.mjs`.
+- `npm test`: suite con `node:test` (17 pruebas) cubriendo:
   - Cálculos puros de WPM, precisión y desbloqueo de lecciones.
   - Autenticación (política de contraseña 8–128, cookies seguras, CSRF/Origin, rate limiting).
   - Recuperación de contraseña con código de respaldo, cambio de contraseña, exportación y borrado en cascada.
   - Progreso secuencial de las 18 lecciones, preferencias y aislamiento entre cuentas.
   - Duelos 1v1: capacidad máxima 2, cuenta atrás, secuencia idempotente, typos buffered, ganador compartido, abandono, timeout, tope de polling/salas y limpieza de salas expiradas.
-  - Handler de Vercel (`cloud/vercel-entry.mjs`) y assets estáticos.
-- `npm run build`: verifica existencia de todos los assets estáticos, `cloud/lessons.json`, migraciones SQL y sintaxis de cada archivo JS/MJS.
+  - Handler de Vercel (`cloud/vercel-entry.mjs`), hojas CSS modulares y fuentes `woff2`.
+- `npm run build`: verifica existencia de todos los assets estáticos, carga directa de cada hoja de `web/styles/` desde `web/index.html` sin `@import`, `cloud/lessons.json`, migraciones SQL y sintaxis de cada archivo JS/MJS.
+- `npm run test:e2e`: suite con Playwright (`tests/e2e.spec.mjs`) contra el servidor local:
+  1. Fuentes autoalojadas (`Inter Variable`), validación de contraseña, registro + código de recuperación, tema oscuro, completar Clase 1 con gráfica de PPM y resumen «Tu última sesión».
+  2. Duelo 1v1 sincronizado entre dos contextos de navegador independientes.
+  3. Pantalla móvil táctil (`390×844`) con enlace `?sala=ABC234` sin desborde horizontal.
+  4. Medición automática de contraste WCAG AA en 5 elementos clave (subtítulo del hero, etiquetas de tarjetas, texto de teclas, placeholders, mensaje de error y borde de input) en tema claro y oscuro.
+
+## Auditoría de contraste WCAG 2.1 AA (`web/styles/tokens.css`)
+
+Umbrales exigidos: **≥ 4.5:1** para texto normal y **≥ 3.0:1** para bordes de controles, foco y componentes no textuales (SC 1.4.3 y SC 1.4.11).
+
+| Par / elemento | Mínimo | Tema claro (tokens → ratio) | Tema oscuro (tokens → ratio) |
+| --- | :---: | --- | --- |
+| Texto principal sobre fondo (`--ink` / `--paper`) | 4.5:1 | `#182c25` / `#f5f4ee` → **13.37:1** | `#eef3ec` / `#0f1512` → **16.43:1** |
+| Texto principal en tarjetas (`--ink` / `--surface`) | 4.5:1 | `#182c25` / `#fffefa` → **14.59:1** | `#eef3ec` / `#161f1b` → **14.98:1** |
+| Subtítulo del hero (`--ink-soft` / `--surface-tint`) | 4.5:1 | `#31483e` / `#e8f1da` → **8.47:1** | `#c5d3c8` / `#1b2d22` → **9.36:1** |
+| Texto secundario (`--ink-soft` / `--paper`) | 4.5:1 | `#31483e` / `#f5f4ee` → **8.96:1** | `#c5d3c8` / `#0f1512` → **11.90:1** |
+| Etiquetas pequeñas (`--muted` / `--paper`) | 4.5:1 | `#4a5b51` / `#f5f4ee` → **6.56:1** | `#a2b3a6` / `#0f1512` → **8.39:1** |
+| Etiquetas sobre pills (`--muted` / `--surface-alt`) | 4.5:1 | `#4a5b51` / `#ecefe4` → **6.20:1** | `#a2b3a6` / `#1e2a24` → **6.75:1** |
+| Etiquetas de tarjetas / texto verde (`--green-text` / `--surface`) | 4.5:1 | `#244d38` / `#fffefa` → **9.49:1** | `#8ed87c` / `#161f1b` → **9.84:1** |
+| Etiquetas de acento / eyebrow (`--accent` / `--surface-tint`) | 4.5:1 | `#3e6d36` / `#e8f1da` → **5.23:1** | `#98d474` / `#1b2d22` → **8.31:1** |
+| Placeholders (`--placeholder` / `--paper` y `--surface`) | 4.5:1 | `#506257` / `#f5f4ee` → **5.91:1** (`6.45:1`) | `#9ab0a0` / `#0f1512` → **8.00:1** (`7.30:1`) |
+| Mensaje de error (`--danger` / `--surface` y `--danger-bg`) | 4.5:1 | `#a91d14` / `#fffefa` → **7.24:1** (`6.12:1`) | `#ff9e95` / `#161f1b` → **8.49:1** (`7.68:1`) |
+| Botón primario (`#fffefa` / `--green`) | 4.5:1 | `#fffefa` / `#244d38` → **9.49:1** | `#fffefa` / `#2d6a45` → **6.38:1** |
+| Botón deshabilitado (`--ink` @ 0.68 / `--surface-alt`) | 4.5:1 | **4.87:1** | **7.01:1** |
+| Texto de teclas estándar (`--key-ink` / `--key-bg`) | 4.5:1 | `#35473d` / `#fffefa` → **9.82:1** | `#e8f1ea` / `#1e2a24` → **12.89:1** |
+| Texto de teclas por dedo (`--key-ink` / `--f0..--f8`) | 4.5:1 | **6.94:1 – 7.84:1** | **6.60:1 – 7.83:1** |
+| Borde de inputs (`--line-strong` / `--paper` y `--surface`) | 3.0:1 | `#7b8876` / `#f5f4ee` → **3.39:1** (`3.70:1`) | `#627a6c` / `#0f1512` → **3.98:1** (`3.63:1`) |
+| Borde destacado hero (`--lime-border` / `--paper`) | 3.0:1 | `#6a8a3f` / `#f5f4ee` → **3.58:1** | `#82b54a` / `#0f1512` → **7.62:1** |
+| Anillo de foco (`:focus-visible`, `--accent` / `--paper`) | 3.0:1 | `#3e6d36` / `#f5f4ee` → **5.53:1** | `#98d474` / `#0f1512` → **10.56:1** |
 
 ## Verificación en vivo
 

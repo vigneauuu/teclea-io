@@ -106,7 +106,7 @@
 
 .mini-link.mini-link-accent {
   background: var(--surface-tint);
-  color: var(--green);
+  color: var(--green-text);
   border: 1px solid var(--lime-border);
   font-weight: 600;
 }
@@ -227,7 +227,7 @@
   border: 1px solid var(--lime-border);
   padding: 8px 14px;
   border-radius: var(--radius-pill);
-  color: var(--green);
+  color: var(--green-text);
   white-space: nowrap;
 }
 
@@ -327,7 +327,7 @@
 }
 
 .target .typed {
-  color: var(--green);
+  color: var(--green-text);
 }
 
 :root[data-theme='dark'] .target .typed {
@@ -605,7 +605,7 @@
 .key.mod-next {
   background: var(--surface-tint);
   border-color: var(--lime-border);
-  color: var(--green);
+  color: var(--green-text);
   font-weight: 700;
   box-shadow: 0 0 0 1.5px var(--lime-border);
 }
@@ -688,7 +688,7 @@
 .mini-anchor {
   border-bottom: 2px solid var(--green) !important;
   font-weight: 700;
-  color: var(--green) !important;
+  color: var(--green-text) !important;
 }
 
 /* Recovery Banner */
@@ -816,7 +816,7 @@
 .toast-ok {
   background: var(--surface-tint);
   border-color: var(--lime-border);
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .toast-warn {
