@@ -1,6 +1,6 @@
-// SQLite/Turso/libSQL D1-compatible adapter for Vercel and Node runtimes.
+// SQLite/Turso/libSQL adapter for Vercel and local Node runtimes.
 // Supports Turso HTTP pipeline API (TURSO_DATABASE_URL + TURSO_AUTH_TOKEN)
-// as well as local node:sqlite fallback when running in Node without Turso.
+// as well as local node:sqlite fallback when running without Turso.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -10,9 +10,7 @@ let schemaInitialized = false;
 function toTursoArg(v) {
   if (v === null || v === undefined) return { type: 'null' };
   if (typeof v === 'number') {
-    return Number.isInteger(v)
-      ? { type: 'integer', value: String(v) }
-      : { type: 'float', value: v };
+    return Number.isInteger(v) ? { type: 'integer', value: String(v) } : { type: 'float', value: v };
   }
   return { type: 'text', value: String(v) };
 }
@@ -28,6 +26,14 @@ function fromTursoRow(cols, row) {
     else obj[col] = cell.value;
   }
   return obj;
+}
+
+function readMigrationStatements(filePath) {
+  const raw = readFileSync(filePath, 'utf8');
+  return raw
+    .split('--> statement-breakpoint')
+    .map(s => s.trim())
+    .filter(Boolean);
 }
 
 function createTursoAdapter(rawUrl, authToken) {
@@ -76,19 +82,21 @@ function createTursoAdapter(rawUrl, authToken) {
   async function ensureSchema() {
     if (schemaInitialized) return;
     const check = await pipeline([
-      { sql: "SELECT name FROM sqlite_master WHERE type='table' AND name='tc_users'", values: [] }
-    ]);
-    if (check[0].results.length === 0) {
-      const dir = join(process.cwd(), 'drizzle');
-      for (const name of readdirSync(dir).filter(x => x.endsWith('.sql')).sort()) {
-        const raw = readFileSync(join(dir, name), 'utf8');
-        const statements = raw
-          .split('--> statement-breakpoint')
-          .map(s => s.trim())
-          .filter(Boolean)
-          .map(sql => ({ sql, values: [] }));
-        if (statements.length) await pipeline(statements);
+      {
+        sql: "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('tc_users','tc_recovery_codes')",
+        values: []
       }
+    ]);
+    const existing = new Set(check[0].results.map(r => r.name));
+    const dir = join(process.cwd(), 'drizzle');
+    const files = readdirSync(dir)
+      .filter(x => x.endsWith('.sql'))
+      .sort();
+    for (const name of files) {
+      if (name.startsWith('0000_') && existing.has('tc_users')) continue;
+      if (name.startsWith('0001_') && existing.has('tc_recovery_codes')) continue;
+      const statements = readMigrationStatements(join(dir, name)).map(sql => ({ sql, values: [] }));
+      if (statements.length) await pipeline(statements);
     }
     schemaInitialized = true;
   }
@@ -132,12 +140,17 @@ async function createLocalSqliteAdapter() {
   const dbPath = process.env.SQLITE_PATH || '/tmp/teclea-vercel.sqlite';
   const sql = new DatabaseSync(dbPath);
   sql.exec('PRAGMA foreign_keys=ON');
-  const check = sql.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='tc_users'").get();
-  if (!check) {
-    const dir = join(process.cwd(), 'drizzle');
-    for (const name of readdirSync(dir).filter(x => x.endsWith('.sql')).sort()) {
-      sql.exec(readFileSync(join(dir, name), 'utf8'));
-    }
+  const rows = sql
+    .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('tc_users','tc_recovery_codes')")
+    .all();
+  const existing = new Set(rows.map(r => r.name));
+  const dir = join(process.cwd(), 'drizzle');
+  for (const name of readdirSync(dir)
+    .filter(x => x.endsWith('.sql'))
+    .sort()) {
+    if (name.startsWith('0000_') && existing.has('tc_users')) continue;
+    if (name.startsWith('0001_') && existing.has('tc_recovery_codes')) continue;
+    sql.exec(readFileSync(join(dir, name), 'utf8'));
   }
   function prepare(text) {
     return {
@@ -145,10 +158,10 @@ async function createLocalSqliteAdapter() {
         const execute = () => {
           const s = sql.prepare(text);
           if (s.columns().length) {
-            const rows = s.all(...values);
+            const rowsOut = s.all(...values);
             return {
               success: true,
-              results: rows,
+              results: rowsOut,
               meta: { changes: Number(sql.prepare('SELECT changes() AS n').get().n) }
             };
           }

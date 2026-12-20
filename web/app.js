@@ -1048,7 +1048,7 @@ function renderGate() {
         <small>Entre 3 y 24 caracteres: letras sin tildes, números o guion bajo (_).</small>
         <label for="password">Contraseña</label>
         <div class="password-field">
-          <input id="password" name="password" type="password" autocomplete="${register ? 'new-password' : 'current-password'}" minlength="4" maxlength="128" required placeholder="Mínimo 4 caracteres">
+          <input id="password" name="password" type="password" autocomplete="${register ? 'new-password' : 'current-password'}" minlength="8" maxlength="128" required placeholder="Mínimo 8 caracteres">
           <button type="button" class="password-toggle" id="toggle-pass" aria-label="Alternar visibilidad" title="Mostrar u ocultar">Ver</button>
         </div>
         <p id="auth-error" class="form-error" role="alert"></p>
@@ -1073,12 +1073,21 @@ function renderGate() {
 
   $('#gate-form')?.addEventListener('submit', async e => {
     e.preventDefault();
+    const enteredName = $('#username').value.trim();
+    const enteredPass = $('#password').value;
+    $('#auth-error').textContent = '';
+    if (!/^[a-zA-Z0-9_]{3,24}$/.test(enteredName)) {
+      $('#auth-error').textContent = 'El usuario debe tener entre 3 y 24 letras, números o guion bajo (_).';
+      return;
+    }
+    if (enteredPass.length < 8 || enteredPass.length > 128) {
+      $('#auth-error').textContent = 'La contraseña debe tener entre 8 y 128 caracteres.';
+      return;
+    }
     const b = e.target.querySelector('[type=submit]');
     b.disabled = true;
-    $('#auth-error').textContent = '';
     try {
-      const enteredName = $('#username').value.trim();
-      await api(register ? 'register' : 'login', { username: enteredName, password: $('#password').value });
+      await api(register ? 'register' : 'login', { username: enteredName, password: enteredPass });
       await refresh();
       if (register) {
         const migrated = await migrateGuestProgressToAccount();

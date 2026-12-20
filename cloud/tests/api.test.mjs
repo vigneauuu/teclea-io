@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { handleApi } from '../api.mjs';
+import { PASSWORD_POLICY_ERROR } from '../security.mjs';
 import lessons from '../lessons.json' with { type: 'json' };
 
-// The adapter runs the authored migration against real SQLite, with D1-shaped calls.
+// Runs authored SQL migrations against real in-memory SQLite with the same adapter contract.
 function database() {
   const sql = new DatabaseSync(':memory:');
   sql.exec('PRAGMA foreign_keys=ON');
@@ -55,8 +56,8 @@ function setup(t) {
   t.after(() => db.close());
   let time = 1800000000000;
   function client() {
-    let cookie = '',
-      csrf = '';
+    let cookie = '';
+    let csrf = '';
     return {
       async req(path, body, headers = {}) {
         const r = await handleApi(
@@ -74,7 +75,7 @@ function setup(t) {
         if (data.csrf) csrf = data.csrf;
         return { status: r.status, data, headers: r.headers };
       },
-      async register(name, password = 'clave123') {
+      async register(name, password = 'clave_segura1') {
         const r = await this.req('register', { username: name, password });
         assert.equal(r.status, 200, JSON.stringify(r.data));
         await this.req('session');
@@ -86,8 +87,8 @@ function setup(t) {
 }
 
 async function roomPair(f) {
-  const a = f.client(),
-    b = f.client();
+  const a = f.client();
+  const b = f.client();
   await a.register('alice');
   await b.register('bob');
   const r = await a.req('duels/create', {});
@@ -97,36 +98,107 @@ async function roomPair(f) {
   return { a, b, code };
 }
 
-test('unique accounts, friendly 4+ char password policy, secure cookies and session invalidation', async t => {
-  const f = setup(t),
-    a = f.client(),
-    b = f.client();
-  assert.equal((await a.req('register', { username: 'alice', password: '123' })).status, 400);
-  const r = await a.register('alice', '1234');
+test('unique accounts, 8+ char password policy, secure cookies and session invalidation', async t => {
+  const f = setup(t);
+  const a = f.client();
+  const b = f.client();
+
+  const shortPass = await a.req('register', { username: 'alice', password: '1234567' });
+  assert.equal(shortPass.status, 400);
+  assert.equal(shortPass.data.error, PASSWORD_POLICY_ERROR);
+
+  const r = await a.register('alice', 'clave1234');
   assert.match(r.headers.get('Set-Cookie'), /Secure/);
   assert.match(r.headers.get('Set-Cookie'), /HttpOnly/);
-  assert.equal((await b.req('register', { username: 'ALICE', password: 'otra_clave' })).status, 409);
-  assert.equal((await b.req('login', { username: 'alice', password: 'wrong' })).status, 401);
+  assert.match(r.data.recoveryCode, /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  assert.equal((await a.req('session')).data.hasRecoveryCode, true);
+
+  assert.equal((await b.req('register', { username: 'ALICE', password: 'otra_clave_1' })).status, 409);
+  assert.equal((await b.req('login', { username: 'alice', password: 'incorrecta' })).status, 401);
   assert.equal((await a.req('logout', {})).status, 200);
   assert.equal((await a.req('session')).data.user, null);
-  assert.equal((await a.req('login', { username: 'alice', password: '1234' })).status, 200);
+  assert.equal((await a.req('login', { username: 'alice', password: 'clave1234' })).status, 200);
+});
+
+test('password recovery rotates code, invalidates old sessions and allows password change', async t => {
+  const f = setup(t);
+  const a = f.client();
+  const device2 = f.client();
+  const anon = f.client();
+
+  const reg = await a.register('sofia', 'clave_inicial1');
+  const firstCode = reg.data.recoveryCode;
+  assert.equal((await device2.req('login', { username: 'sofia', password: 'clave_inicial1' })).status, 200);
+  await device2.req('session');
+
+  // Wrong recovery code fails
+  const badRecover = await anon.req('account/recover', {
+    username: 'sofia',
+    recoveryCode: 'AAAA-AAAA-AAAA-AAAA',
+    newPassword: 'nueva_clave99'
+  });
+  assert.equal(badRecover.status, 401);
+
+  // Too-short new password fails with unified message
+  const shortRecover = await anon.req('account/recover', {
+    username: 'sofia',
+    recoveryCode: firstCode,
+    newPassword: 'short'
+  });
+  assert.equal(shortRecover.status, 400);
+  assert.equal(shortRecover.data.error, PASSWORD_POLICY_ERROR);
+
+  // Valid recovery succeeds, rotates code, invalidates existing sessions
+  const okRecover = await anon.req('account/recover', {
+    username: 'sofia',
+    recoveryCode: firstCode,
+    newPassword: 'nueva_clave99'
+  });
+  assert.equal(okRecover.status, 200, JSON.stringify(okRecover.data));
+  assert.ok(okRecover.data.recoveryCode && okRecover.data.recoveryCode !== firstCode);
+
+  // Old sessions are invalidated
+  assert.equal((await a.req('session')).data.user, null);
+  assert.equal((await device2.req('session')).data.user, null);
+
+  // Old recovery code cannot be reused
+  assert.equal(
+    (await anon.req('account/recover', { username: 'sofia', recoveryCode: firstCode, newPassword: 'otra_clave123' })).status,
+    401
+  );
+
+  // Login with new password works, then change password and regenerate recovery code
+  assert.equal((await a.req('login', { username: 'sofia', password: 'nueva_clave99' })).status, 200);
+  await a.req('session');
+  assert.equal(
+    (await a.req('account/password', { currentPassword: 'wrong_pass1', newPassword: 'tercera_clave1' })).status,
+    401
+  );
+  assert.equal(
+    (await a.req('account/password', { currentPassword: 'nueva_clave99', newPassword: 'tercera_clave1' })).status,
+    200
+  );
+  const rotated = await a.req('account/recovery-code', { password: 'tercera_clave1' });
+  assert.equal(rotated.status, 200);
+  assert.ok(rotated.data.recoveryCode && rotated.data.recoveryCode !== okRecover.data.recoveryCode);
 });
 
 test('CSRF, Origin, body and anonymous access validation', async t => {
-  const f = setup(t),
-    a = f.client();
+  const f = setup(t);
+  const a = f.client();
   assert.equal((await a.req('duels/create', {})).status, 401);
   await a.register('alice');
   assert.equal((await a.req('preferences', {}, { 'X-CSRF-Token': '' })).status, 403);
   assert.equal((await a.req('preferences', {}, { Origin: 'https://other.test' })).status, 403);
   assert.equal((await a.req('preferences', { sound: 'yes' })).status, 400);
   assert.equal((await a.req('preferences', { theme: 'neon' })).status, 400);
+  assert.equal((await a.req('preferences', { reducedMotion: 'yes' })).status, 400);
 });
 
 test('all solo levels unlock in order, extended preferences persist and remain isolated across accounts', async t => {
-  const f = setup(t),
-    a = f.client(),
-    b = f.client();
+  const f = setup(t);
+  const a = f.client();
+  const b = f.client();
   await a.register('alice');
   await b.register('bob');
   const attempt = i => ({ lesson: i, total: lessons[i].text.length, errors: 0, duration: 30 });
@@ -138,6 +210,7 @@ test('all solo levels unlock in order, extended preferences persist and remain i
     tutorialDone: true,
     keyboardChosen: true,
     showHands: false,
+    reducedMotion: true,
     soundStyle: 'mech',
     theme: 'dark',
     custom: { Semicolon: 'ñ', p_0: '1,100,45.2' },
@@ -148,13 +221,14 @@ test('all solo levels unlock in order, extended preferences persist and remain i
   assert.equal((await b.req('session')).data.progress.length, 0);
   assert.deepEqual((await b.req('session')).data.preferences, {});
   await a.req('logout', {});
-  await a.req('login', { username: 'alice', password: 'clave123' });
+  await a.req('login', { username: 'alice', password: 'clave_segura1' });
   const recovered = (await a.req('session')).data.preferences;
   assert.equal(recovered.tutorialDone, true);
   assert.equal(recovered.keyboardChosen, true);
   assert.equal(recovered.theme, 'dark');
   assert.equal(recovered.soundStyle, 'mech');
   assert.equal(recovered.showHands, false);
+  assert.equal(recovered.reducedMotion, true);
   assert.equal(recovered.freeStats.bestWpm, 72.5);
   assert.equal(recovered.custom.p_0, undefined);
   assert.equal(recovered.custom.Semicolon, 'ñ');
@@ -168,9 +242,9 @@ test('all solo levels unlock in order, extended preferences persist and remain i
 });
 
 test('room capacity is two, outsiders cannot read and countdown needs both players', async t => {
-  const f = setup(t),
-    { a, b, code } = await roomPair(f),
-    c = f.client();
+  const f = setup(t);
+  const { a, b, code } = await roomPair(f);
+  const c = f.client();
   await c.register('carol');
   assert.equal((await c.req('duels/state?code=' + code)).status, 403);
   assert.equal((await c.req('duels/join', { code })).status, 409);
@@ -182,8 +256,8 @@ test('room capacity is two, outsiders cannot read and countdown needs both playe
 });
 
 test('accepted keystrokes determine progress, retries are idempotent and winner is shared', async t => {
-  const f = setup(t),
-    { a, b, code } = await roomPair(f);
+  const f = setup(t);
+  const { a, b, code } = await roomPair(f);
   await a.req('duels/ready', { code });
   const r = await b.req('duels/ready', { code });
   const text = r.data.duel.text;
@@ -208,8 +282,8 @@ test('accepted keystrokes determine progress, retries are idempotent and winner 
 });
 
 test('out-of-order, impossible and oversized input cannot claim a win', async t => {
-  const f = setup(t),
-    { a, b, code } = await roomPair(f);
+  const f = setup(t);
+  const { a, b, code } = await roomPair(f);
   await a.req('duels/ready', { code });
   const r = await b.req('duels/ready', { code });
   f.advance(3001);
@@ -229,11 +303,14 @@ test('buffered typos count as errors even when a later key matches the next char
   const ready = await b.req('duels/ready', { code });
   const key = ready.data.duel.text[0];
   f.advance(5000);
-  const reply = await a.req('duels/input', { code, events: [
-    { seq: 1, key: '§', mistake: true },
-    { seq: 2, key, mistake: true },
-    { seq: 3, key }
-  ] });
+  const reply = await a.req('duels/input', {
+    code,
+    events: [
+      { seq: 1, key: '§', mistake: true },
+      { seq: 2, key, mistake: true },
+      { seq: 3, key }
+    ]
+  });
   assert.equal(reply.status, 200);
   const player = reply.data.duel.players.find(p => p.you);
   assert.equal(player.position, 1);
@@ -242,8 +319,8 @@ test('buffered typos count as errors even when a later key matches the next char
 });
 
 test('leaving forfeits, ended rooms permit new duels and timeouts are shared', async t => {
-  const f = setup(t),
-    { a, b, code } = await roomPair(f);
+  const f = setup(t);
+  const { a, b, code } = await roomPair(f);
   assert.equal((await a.req('duels/create', {})).status, 409);
   await a.req('duels/leave', { code });
   assert.equal((await b.req('duels/state?code=' + code)).data.duel.winner, 'bob');
@@ -253,17 +330,33 @@ test('leaving forfeits, ended rooms permit new duels and timeouts are shared', a
   await a.req('duels/ready', { code: next });
   await b.req('duels/ready', { code: next });
   f.advance(124000);
-  const x = (await a.req('duels/state?code=' + next)).data.duel,
-    y = (await b.req('duels/state?code=' + next)).data.duel;
+  const x = (await a.req('duels/state?code=' + next)).data.duel;
+  const y = (await b.req('duels/state?code=' + next)).data.duel;
   assert.equal(x.ended, true);
   assert.equal(y.ended, true);
   assert.equal(x.winner, null);
   assert.equal(y.winner, null);
 });
 
+test('duel polling is rate-limited per room and stale rooms are purged from DB', async t => {
+  const f = setup(t);
+  const { a, code } = await roomPair(f);
+  for (let i = 0; i < 90; i++) {
+    assert.equal((await a.req('duels/state?code=' + code)).status, 200);
+  }
+  assert.equal((await a.req('duels/state?code=' + code)).status, 429);
+
+  // Advance past room expiry + retention (15 min + 1h + 1s)
+  f.advance(900000 + 3600000 + 1000);
+  const nextRoom = await a.req('duels/create', {});
+  assert.equal(nextRoom.status, 200);
+  const oldRoom = await f.db.prepare('SELECT code FROM tc_duels WHERE code=?').bind(code).first();
+  assert.equal(oldRoom, null, 'Expired room must be cleaned up');
+});
+
 test('login rate limiting persists in the database', async t => {
-  const f = setup(t),
-    a = f.client();
+  const f = setup(t);
+  const a = f.client();
   for (let i = 0; i < 12; i++) assert.equal((await a.req('login', { username: '', password: '' })).status, 400);
   assert.equal((await a.req('login', { username: '', password: '' })).status, 429);
   f.advance(61000);
@@ -292,5 +385,5 @@ test('Vercel entry serves static UI, speed module and API routes over db-adapter
   assert.equal(health.status, 200);
   const healthData = await health.json();
   assert.equal(healthData.service, 'teclea');
-  assert.equal(healthData.version, 3);
+  assert.equal(healthData.version, 4);
 });
