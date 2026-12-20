@@ -24,6 +24,7 @@ import { createLessons } from './lessons.js';
 import { createProgressAndSettings } from './progress.js';
 import { createOnline } from './online.js';
 import { createSpeed } from './speed.js';
+import { createMobileNotice, isTouchDeviceWithoutDesktop } from './mobile-notice.js';
 
 const detectedKb = detectDefaultKeyboard();
 const DEFAULT_PREFS = {
@@ -510,10 +511,31 @@ function renderHomePage() {
   </div>`;
 }
 
+const mobileNotice = createMobileNotice({
+  getPrefs: () => prefs,
+  getInviteCode: () => online.getJoinCode() || pendingInvite,
+  notify,
+  tone,
+  onToggleTheme: async () => {
+    prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+    await savePrefs();
+  },
+  onContinueAnyway: () => {
+    render();
+  }
+});
+
 function render() {
   online.stop();
   speed.stop();
   lessonsCtrl.stop();
+
+  if (isTouchDeviceWithoutDesktop()) {
+    lastRenderedView = 'mobile-notice';
+    mobileNotice.render();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return;
+  }
 
   if (!session.user && !guestMode) {
     lastRenderedView = 'gate';
@@ -553,6 +575,15 @@ function render() {
 async function handleClick(e) {
   const b = e.target.closest('button, a.logo');
   if (!b) return;
+
+  if (isTouchDeviceWithoutDesktop()) {
+    if (b.matches('a.logo')) {
+      e.preventDefault();
+      return;
+    }
+    await mobileNotice.handleAction(b);
+    return;
+  }
 
   if (!session.user && !guestMode) {
     if (await auth.handleAction(b)) return;
@@ -729,7 +760,7 @@ async function boot() {
     lessonsCtrl.setSelected(nextLessonIndex(progress(), lessons.length));
     if (pendingInvite.length === 6) {
       online.setJoinCode(pendingInvite);
-      if (session.user) {
+      if (session.user && !isTouchDeviceWithoutDesktop()) {
         view = 'online';
         render();
         const code = pendingInvite;

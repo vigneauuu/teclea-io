@@ -28,6 +28,7 @@ export const staticMap = {
   '/keyboard-ui.js': ['web/keyboard-ui.js', 'text/javascript; charset=utf-8'],
   '/lessons.js': ['web/lessons.js', 'text/javascript; charset=utf-8'],
   '/progress.js': ['web/progress.js', 'text/javascript; charset=utf-8'],
+  '/mobile-notice.js': ['web/mobile-notice.js', 'text/javascript; charset=utf-8'],
   '/speed.js': ['web/speed.js', 'text/javascript; charset=utf-8'],
   '/online.js': ['web/online.js', 'text/javascript; charset=utf-8'],
   '/keyboards.js': ['web/keyboards.js', 'text/javascript; charset=utf-8'],

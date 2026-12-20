@@ -380,6 +380,7 @@ test('Vercel entry serves static UI, speed module and API routes over db-adapter
     '/keyboard-ui.js',
     '/lessons.js',
     '/progress.js',
+    '/mobile-notice.js',
     '/speed.js',
     '/online.js',
     '/keyboards.js',
