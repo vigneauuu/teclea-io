@@ -1,5 +1,9 @@
 # Historial de cambios · Teclea.io
 
+## Alcance de la revisión del historial
+
+Aclaré en el README qué decisiones tomé y cómo uso asistentes de IA. Revisé ocho cadenas en los commits disponibles con `git log --all` y `git grep`. Encontré referencias a una instalación local y a un alojamiento anterior. No reescribí el historial. La búsqueda solo cubre las cadenas revisadas.
+
 ## Contraste de estados interactivos
 
 Ajusté el foco de práctica, el gráfico, la espera y la barra de progreso del duelo, las marcas del teclado y los botones de registro y eliminación al pasar el puntero. Actualicé la tabla de contraste y amplié la prueba para ambos temas.
@@ -23,7 +27,7 @@ En el celular cambié la frase de prueba por una guía de manos. Al tocar una le
 - **CSS modular (`web/styles/`):** `web/style.css` dividido en `tokens.css`, `base.css`, `components.css` y `pages.css`, consolidando los breakpoints responsivos a 3 (`1024px`, `768px`, `560px`).
 - **Inicio y barra superior:** añadida franja de «Tu última sesión / Calentamiento rápido» con acceso directo a test rápido de 15 s y etiqueta visible (`☾ Oscuro` / `☀ Claro`) en el interruptor de tema; regenerada `docs/preview.png` con tipografía propia y progreso real.
 - **Pruebas end-to-end (`playwright`):** añadida suite `tests/e2e.spec.mjs` integrada en GitHub Actions CI (`registro → completar clase 1 → duelo 1v1 entre dos navegadores independientes → pantalla móvil ?sala=CODIGO`).
-- **Transparencia y auditoría:** añadida sección «Cómo lo construí» en `README.md` y verificada la ausencia de credenciales o tokens en el historial completo de Git.
+- Añadida la sección «Cómo lo construí» en `README.md`.
 
 ## 2026-12-20 · v1.0 (Producción limpia, seguridad, modularización y presentación)
 

@@ -40,6 +40,8 @@ En las pruebas de contraste, revisar también los estados de foco, espera, tecla
 - Los duelos validan eventos ordenados, caracteres y ritmo imposible; no se presentan como ranking competitivo antifraude. El progreso en Aprender y Velocidad son marcas personales del usuario.
 - El polling del rival es ~1 s y los envíos de pulsaciones se agrupan ~150 ms.
 
+Al documentar las pruebas, distinguir las que se ejecutaron localmente de las que están configuradas en CI. Una búsqueda por cadenas en Git tiene un alcance limitado.
+
 ## Contexto del producto
 
 Ver `docs/PRODUCTO.md`, `docs/ROADMAP.md`, `docs/CATALOGO.md`, `docs/DECISIONES.md`, `docs/SEGURIDAD.md`, `docs/DESPLIEGUE.md` y `docs/SESIONES.md`.

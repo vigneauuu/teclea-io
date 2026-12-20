@@ -16,11 +16,11 @@ Escuela interactiva de mecanografía en español pensada para teclado físico de
 
 ## Qué incluye
 
-- **Demo inmediata sin registro:** prueba interactiva de 10 segundos en portada y modo invitado con guardado local (migra automáticamente al crear una cuenta).
+- **Demo inmediata sin registro** con una prueba de 10 segundos para teclado físico y modo invitado con guardado local (migra automáticamente al crear una cuenta).
 - **Aprender (18 clases en 7 unidades):** progresión desde fila guía (`ASDF · JKLÑ`) hasta párrafos completos con tildes, puntuación, mayúsculas y números. Incluye manos vectoriales superpuestas, feedback de acierto/error, sonido opcional y gráfica SVG de PPM al finalizar cada clase.
 - **Test de Velocidad:** modos `15 s`, `30 s`, `60 s`, `25` y `50` palabras en español fluido, tildes/signos o código (`JS`/`Python`), con marcas personales y gráfica de PPM.
 - **Duelo 1v1 Online:** salas privadas por código de 6 caracteres o enlace (`?sala=CODIGO`), cuenta atrás sincronizada y avance validado en servidor.
-- **Ajustes y accesibilidad:** teclado auto-detectado (ajustable en *Ajustes → Mi teclado* con 9 mapas, geometría ISO/ANSI, capas `Shift`/`AltGr` y calibración), tema oscuro automático (`prefers-color-scheme` + interruptor), opción de menos movimiento, contraste WCAG AA y pantalla amable en móvil con demo táctil y botón para copiar el enlace.
+- **Ajustes y accesibilidad:** teclado auto-detectado (ajustable en *Ajustes → Mi teclado* con 9 mapas, geometría ISO/ANSI, capas `Shift`/`AltGr` y calibración), tema oscuro automático (`prefers-color-scheme` + interruptor), opción de menos movimiento, contraste medido en ambos temas y una guía táctil para explorar las teclas desde el celular.
 
 ## Stack y estructura
 
@@ -55,7 +55,7 @@ npm run test:e2e
 
 - **Lint (`eslint`):** valida `api/`, `cloud/`, `web/`, `scripts/`, `tests/` y `playwright.config.mjs`.
 - **Tests unitarios y de API (`node:test`):** 17 pruebas cubriendo funciones puras (WPM, precisión, desbloqueo de lecciones, escape XSS, gráfica SVG), autenticación (`8–128` caracteres, cookies seguras, CSRF/Origin, rate limiting), recuperación/cambio/borrado de cuenta con contraseña, duelos 1v1 (capacidad 2, secuencia, typos, abandono, timeout, límites de polling y purga de salas), fuentes `woff2` y cabeceras HTTP en todas las respuestas.
-- **Tests end-to-end (`playwright`):** flujo completo contra el servidor local en navegador real — verificación de fuentes autoalojadas, validación de contraseña, registro con código de recuperación, cambio de tema oscuro, completar Clase 1 con gráfica de PPM, duelo 1v1 sincronizado entre dos contextos de navegador independientes, pantalla móvil táctil (`390×844`) con enlace `?sala=CODIGO` y contraste WCAG AA medido en 5 elementos clave en tema claro y oscuro (tabla completa en [docs/PRUEBAS.md](docs/PRUEBAS.md)).
+- **Tests end-to-end (`playwright`):** flujo completo contra el servidor local en navegador real — verificación de fuentes autoalojadas, validación de contraseña, registro con código de recuperación, cambio de tema oscuro, completar Clase 1 con gráfica de PPM, duelo 1v1 sincronizado entre dos contextos de navegador independientes, guía táctil sin cursor (`390×844`) con enlace `?sala=CODIGO`, práctica con teclado físico y contraste WCAG AA medido en 5 elementos clave en tema claro y oscuro (tabla completa en [docs/PRUEBAS.md](docs/PRUEBAS.md)).
 - **Build (`scripts/verify-build.mjs`):** verifica assets mapeados, que cada hoja de `web/styles/` se cargue desde `web/index.html` sin `@import`, lecciones JSON, migraciones SQL y sintaxis de todos los módulos.
 - **CI (`.github/workflows/ci.yml`):** job `verify` (lint, test, build) en cada push/PR y job `e2e` (Playwright con navegadores cacheados) en PR hacia `main` y push a `main`; sube el reporte de Playwright como artifact si falla.
 
@@ -67,26 +67,23 @@ npm run test:e2e
 
 ## Cómo lo construí
 
-La implementación se hizo con asistentes de IA; las instrucciones de trabajo que reciben están en [AGENTS.md](AGENTS.md) y [docs/ANTIGRAVITY.md](docs/ANTIGRAVITY.md).
-
-- Yo defino el alcance del producto y las decisiones de arquitectura (un solo despliegue en Vercel + Turso, sin frameworks pesados ni dependencias de producción). <!-- REVISAR: el historial de git no registra quién tomó cada decisión; confírmalo tú. -->
-- Los asistentes de IA implementan el código, las pruebas y la documentación siguiendo esas instrucciones.
-- Exijo que lint, pruebas unitarias/API, build y pruebas end-to-end pasen antes de publicar; el CI de GitHub Actions lo hace cumplir en `main`. <!-- REVISAR: el CI solo existe desde la limpieza de diciembre de 2026; los commits anteriores no pasaron por él. -->
+Definí el alcance y la arquitectura de Teclea.io. Elegí JavaScript sin framework, Vercel y Turso. <!-- REVISAR -->
+Uso asistentes de IA para implementar los cambios. Exijo que pasen las pruebas antes de publicar. <!-- REVISAR -->
 
 ## Qué aprendí
 
-- **`scrypt` en serverless:** el costo de memoria (`128 · N · r`) es el límite real; con `N=16384, r=8` son 16 MiB por hash, que cabe en una función de Vercel, mientras que subir `N` agota memoria antes que CPU.
-- **Polling vs WebSockets en Vercel:** las funciones serverless no mantienen conexiones abiertas, así que un duelo en tiempo real se resuelve mejor con polling corto + validación en servidor, pagando el costo con límites de frecuencia y purga de salas para no saturar la base.
-- **CSP estricta con fuentes locales:** `default-src 'self'` bloquea Google Fonts; autoalojar `woff2` exige añadir `font-src 'self'`, servirlas como binario (no como texto UTF-8) y precargarlas para evitar el salto tipográfico.
-- **E2E con dos navegadores:** dos `browser.newContext()` aislados simulan dos jugadores reales con cookies separadas; la clave fue esperar el estado del servidor (fin de la cuenta atrás) en vez de usar `sleep`, y aislar la base SQLite por corrida.
-- **Contraste medido, no estimado:** calcular la luminancia relativa en el navegador mostró que placeholders con `opacity`, bordes de inputs y texto verde en modo oscuro estaban bajo AA aunque “se veían bien”.
+- **Memoria de `scrypt`.** Con `N=16384` y `r=8`, el cálculo base de `128 · N · r` da 16 MiB. Para conocer el consumo total de la función en Vercel tendría que medirla bajo carga.
+- **Duelos en Vercel.** Uso consultas HTTP cortas para actualizar la carrera. El servidor valida las pulsaciones, limita la frecuencia de las consultas y elimina las salas vencidas.
+- **Fuentes locales.** Sirvo los archivos `woff2` desde el mismo origen. Así puedo mantener `font-src 'self'` y cargar las tipografías sin depender de un servicio externo.
+- **Dos jugadores en Playwright.** Uso dos contextos de Chromium con cookies separadas. La prueba espera que el servidor dé la partida antes de enviar las pulsaciones.
+- **Contraste en los controles.** Al probar el foco de la práctica en tema oscuro medí 2,87:1 entre el borde y el fondo. Al reutilizar el verde del texto subió a 10,79:1. Dejé las [mediciones por tema](docs/PRUEBAS.md).
 
 ## Límites honestos
 
 - **Sin ranking global:** el WPM y la precisión de *Aprender* y *Velocidad* son reportados por el navegador; se muestran estrictamente como marcas personales, no como ranking competitivo ni certificación antifraude.
 - **Catálogo orientativo:** incluye 9 distribuciones base, geometrías ISO/ANSI y calibración manual, pero no cubre todos los modelos de notebooks ni incluye fotografías licenciadas de hardware todavía.
 - **Sin correo transaccional:** las cuentas no piden email; la recuperación actual funciona con código de respaldo de un solo uso (el diseño por correo queda documentado en [docs/ROADMAP.md](docs/ROADMAP.md)).
-- **Uso en móvil:** la práctica real está pensada para teclado físico; en pantallas táctiles se muestra una presentación amable con demo táctil y opción para copiar el enlace hacia un computador.
+- **Uso en el celular.** Toca una letra para ver qué dedo usar o [mira cómo se ve una clase](docs/practice-demo.gif). Puedes copiar el enlace para abrirlo en el PC. Si te invitaron a un duelo, verás el código de sala arriba. Para practicar en el celular, conecta un teclado físico y elige «Tengo un teclado físico conectado».
 
 ## Licencia
 
