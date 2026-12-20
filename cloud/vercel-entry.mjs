@@ -5,10 +5,19 @@ import { getAdapterDb } from './db-adapter.mjs';
 
 const security = {
   'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 };
+
+function applySecurityHeaders(response, url) {
+  for (const [k, v] of Object.entries(security)) response.headers.set(k, v);
+  if (url.protocol === 'https:') {
+    response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  return response;
+}
 
 export const staticMap = {
   '/': ['web/index.html', 'text/html; charset=utf-8'],
@@ -33,17 +42,22 @@ export async function handleVercelWebRequest(request) {
   if (path.startsWith('/api/')) {
     const db = await getAdapterDb();
     const response = await handleApi(request, db);
-    for (const [k, v] of Object.entries(security)) response.headers.set(k, v);
-    if (url.protocol === 'https:') response.headers.set('Strict-Transport-Security', 'max-age=31536000');
-    return response;
+    return applySecurityHeaders(response, url);
   }
   const asset = staticMap[path];
   if (asset && (request.method === 'GET' || request.method === 'HEAD')) {
     const body = request.method === 'HEAD' ? null : readFileSync(join(process.cwd(), asset[0]), 'utf8');
-    return new Response(body, {
+    const response = new Response(body, {
       status: 200,
-      headers: { ...security, 'Content-Type': asset[1], 'Cache-Control': 'no-cache' }
+      headers: { 'Content-Type': asset[1], 'Cache-Control': 'no-cache' }
     });
+    return applySecurityHeaders(response, url);
   }
-  return new Response('No encontramos esta página.', { status: 404, headers: security });
+  return applySecurityHeaders(
+    new Response('No encontramos esta página.', {
+      status: 404,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    }),
+    url
+  );
 }

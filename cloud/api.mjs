@@ -414,7 +414,13 @@ export async function handleApi(request, db, clock = Date.now) {
     }
 
     if (path === '/api/account/delete') {
+      await limited(db, 'del:' + s.uid, now, 6);
       if (body.confirm !== s.username) fail(400, 'Escribe tu nombre de usuario exacto para confirmar el borrado.');
+      if (!isValidPassword(body.password)) fail(400, 'Ingresa tu contraseña actual para confirmar el borrado.');
+      const user = await first(db, 'SELECT password FROM tc_users WHERE id=?', s.uid);
+      if (!user || !(await verifyPassword(body.password, user.password))) {
+        fail(401, 'La contraseña actual no coincide.');
+      }
       await run(db, 'DELETE FROM tc_users WHERE id=?', s.uid);
       return json({ ok: true }, 200, { 'Set-Cookie': cookie('', url, true) });
     }

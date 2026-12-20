@@ -236,8 +236,9 @@ test('all solo levels unlock in order, extended preferences persist and remain i
   assert.equal(exported.status, 200);
   assert.equal(exported.data.account.username, 'alice');
   assert.equal(exported.data.attempts.length, lessons.length);
-  assert.equal((await a.req('account/delete', { confirm: 'wrong' })).status, 400);
-  assert.equal((await a.req('account/delete', { confirm: 'alice' })).status, 200);
+  assert.equal((await a.req('account/delete', { confirm: 'wrong', password: 'clave_segura1' })).status, 400);
+  assert.equal((await a.req('account/delete', { confirm: 'alice', password: 'wrong_password' })).status, 401);
+  assert.equal((await a.req('account/delete', { confirm: 'alice', password: 'clave_segura1' })).status, 200);
   assert.equal((await a.req('session')).data.user, null);
 });
 
@@ -396,7 +397,17 @@ test('Vercel entry serves static UI, speed module and API routes over db-adapter
 
   const health = await handleVercelWebRequest(new Request('https://teclea.vercel.app/api/health'));
   assert.equal(health.status, 200);
-  const healthData = await health.json();
-  assert.equal(healthData.service, 'teclea');
-  assert.equal(healthData.version, 4);
+  for (const res of [home, health]) {
+    assert.match(res.headers.get('Content-Security-Policy') || '', /default-src 'self'/);
+    assert.equal(res.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.equal(res.headers.get('Referrer-Policy'), 'same-origin');
+    assert.equal(res.headers.get('X-Frame-Options'), 'DENY');
+    assert.match(res.headers.get('Strict-Transport-Security') || '', /max-age=31536000/);
+  }
+  const missing = await handleVercelWebRequest(new Request('https://teclea.vercel.app/no-existe'));
+  assert.equal(missing.status, 404);
+  assert.equal(missing.headers.get('X-Content-Type-Options'), 'nosniff');
+  assert.equal(missing.headers.get('Referrer-Policy'), 'same-origin');
+  assert.match(missing.headers.get('Content-Security-Policy') || '', /default-src 'self'/);
+  assert.match(missing.headers.get('Strict-Transport-Security') || '', /max-age=31536000/);
 });

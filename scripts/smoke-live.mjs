@@ -15,7 +15,8 @@ function client(label){
   const data=await r.json();if(data.csrf)csrf=data.csrf;
   assert.equal(r.status,200,`${path}: ${r.status} ${data.error||''}`);return {data,headers:r.headers};
  },async register(){const r=await this.request('register',{username,password});assert.match(r.headers.get('Set-Cookie'),/HttpOnly/);if(base.startsWith('https:'))assert.match(r.headers.get('Set-Cookie'),/Secure/);assert.equal((await this.request('session')).data.user?.username,username);},
- async login(){await this.request('login',{username,password});await this.request('session');}};
+ async login(){await this.request('login',{username,password});await this.request('session');},
+ async remove(){await this.request('account/delete',{confirm:username,password});}};
 }
 const page=await fetch(base,{redirect:'manual'});assert.equal(page.status,200);assert.match(await page.text(),/Teclea\.io/);
 const anonymous=await fetch(new URL('/api/session',base));assert.equal((await anonymous.json()).user,null);
@@ -36,5 +37,5 @@ let result;
 for(let offset=0;offset<room.text.length;offset+=60){result=(await a.request('duels/input',{code,events:room.text.slice(offset,offset+60).split('').map((key,i)=>({seq:offset+i+1,key}))})).data.duel;}
 assert.equal(result.winner,a.username);assert.equal(result.ended,true);
 const other=(await b.request('duels/state?code='+code)).data.duel;assert.equal(other.winner,a.username);assert.equal(other.ended,true);
-try{await a.request('account/delete',{confirm:a.username});await b.request('account/delete',{confirm:b.username});}catch{await a.request('logout',{});await b.request('logout',{});}
+try{await a.remove();await b.remove();}catch{await a.request('logout',{});await b.request('logout',{});}
 console.log(JSON.stringify({url:base,anonymousPage:true,registration:true,secureCookie:base.startsWith('https:'),savedSoloAndTutorial:true,accountIsolation:true,duelWinnerShared:true,testAccounts:[a.username,b.username]},null,2));

@@ -15,11 +15,16 @@
 - [ ] Historial temporal de progreso sin actividad ficticia ni rankings globales manipulables.
 - [ ] Pruebas manuales en múltiples sistemas operativos, navegadores e IME complejos.
 
-## P2 · Escalado futuro
+## P2 · Escalado y recuperación por correo
 
 - [ ] Evaluar WebSockets o transporte en tiempo real para duelos si el tráfico supera el polling actual.
 - [ ] Matchmaking opcional e historial persistente de duelos 1v1.
 - [ ] Dominio propio cuando se decida contratarlo explícitamente.
+- [ ] **Diseño de recuperación por correo electrónico (cuando exista proveedor SMTP/transaccional):**
+  - Campo opcional `email_verified` / `email_hash` en `tc_users` (el registro seguiría sin exigir correo).
+  - Tabla `tc_password_resets(token_hash PRIMARY KEY, uid, expires, used)` con tokens aleatorios de 256 bits (solo digest SHA-256 en BD) y caducidad estricta de 30 minutos.
+  - Respuesta neutra en `POST /api/account/forgot-email` para evitar enumeración de cuentas, rate limit por IP y por usuario, e invalidación inmediata de todas las sesiones activas al confirmar la nueva clave.
+  - Mientras no haya proveedor de correo, se mantiene operativo el flujo actual de código de recuperación de un solo uso (`tc_recovery_codes`).
 
 ## Completado
 

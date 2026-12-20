@@ -228,6 +228,8 @@ export function createProgressAndSettings({
             <form id="delete-form">
               <label for="delete-confirm">Escribe tu nombre de usuario para confirmar</label>
               <input id="delete-confirm" name="confirm" autocomplete="off" placeholder="${session.user.username}" required>
+              <label for="delete-password">Tu contraseña actual</label>
+              <input id="delete-password" name="password" type="password" autocomplete="current-password" minlength="${PASSWORD_MIN_LENGTH}" maxlength="${PASSWORD_MAX_LENGTH}" required>
               <p id="delete-error" class="form-error" role="alert"></p>
               <div class="modal-actions">
                 <button type="button" class="button" data-action="close-delete-dialog">Cancelar</button>
@@ -294,9 +296,14 @@ export function createProgressAndSettings({
       e.preventDefault();
       const errEl = $('#delete-error');
       const val = ($('#delete-confirm')?.value || '').trim().toLowerCase();
+      const pass = $('#delete-password')?.value || '';
       if (errEl) errEl.textContent = '';
+      if (pass.length < PASSWORD_MIN_LENGTH) {
+        if (errEl) errEl.textContent = PASSWORD_POLICY_ERROR;
+        return;
+      }
       try {
-        await api('account/delete', { confirm: val });
+        await api('account/delete', { confirm: val, password: pass });
         latestRecoveryCode = null;
         await onAccountDeleted();
       } catch (err) {
