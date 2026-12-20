@@ -165,7 +165,7 @@ kbd {
   transition: background 0.14s, border-color 0.14s, transform 0.1s;
 }
 
-.button:hover:not(:disabled) {
+.button:hover:not(:disabled):where(:not(.button-danger-solid)) {
   border-color: var(--line-strong);
   background: var(--surface-tint);
 }

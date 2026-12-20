@@ -30,6 +30,8 @@ npm run dev
 
 En local usa `data/teclea-local.sqlite` (ignorado por Git). En producción (Vercel) usa `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`.
 
+En las pruebas de contraste, revisar también los estados de foco, espera, tecla activa y puntero sobre botones. Evitar opacidad en contenedores que incluyan texto.
+
 ## Seguridad y límites
 
 - `scrypt` (`N=16384`, `r=8`, `p=5`), sal aleatoria y hash versionado.

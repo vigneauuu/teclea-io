@@ -99,6 +99,7 @@ test('duelo 1v1 sincronizado entre dos navegadores independientes', async ({ bro
     await pageB.locator('#join-form button[type="submit"]').click();
 
     await expect(pageA.locator('#racers .racer')).toHaveCount(2);
+    await expect(pageA.locator('#race-zone.is-locked')).toHaveCSS('opacity', '1');
     await expect(pageB.locator('#racers .racer')).toHaveCount(2);
 
     // Ambos marcan "Estoy listo"
@@ -240,7 +241,7 @@ test('contraste WCAG AA en 5 elementos clave en tema claro y oscuro', async ({ p
         const l1 = lum(fg);
         const l2 = lum(bg);
         const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-        return { ratio: Math.round(ratio * 100) / 100, fg: cs[pr], bg: `rgb(${bg.r}, ${bg.g}, ${bg.b})` };
+        return { ratio, fg: cs[pr], bg: `rgb(${bg.r}, ${bg.g}, ${bg.b})` };
       },
       { sel: selector, ps: pseudo, pr: prop }
     );
@@ -281,12 +282,23 @@ test('contraste WCAG AA en 5 elementos clave en tema claro y oscuro', async ({ p
     const cardTagContrast = await measureContrast('.hub-tag');
     expect(cardTagContrast.ratio, `etiqueta tarjeta (${theme})`).toBeGreaterThanOrEqual(4.5);
 
+    const logoDot = await measureContrast('.logo-dot');
+    expect(logoDot.ratio, `punto del logo (${theme})`).toBeGreaterThanOrEqual(4.5);
+    await page.locator('.mini-link-accent').hover();
+    await page.locator('.mini-link-accent').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+    await expect.poll(async () => (await measureContrast('.mini-link-accent')).ratio,
+      { message: `crear cuenta con el puntero encima (${theme})` }).toBeGreaterThanOrEqual(4.5);
+
     // 3. Aprender: texto de teclas del teclado visual y nodo de clase deshabilitado
     await page.locator('[data-action="enter-typing"]').click();
     await expect(page.locator('.keyboard .key[data-code="KeyA"]')).toBeVisible();
 
     const keyContrast = await measureContrast('.keyboard .key[data-code="KeyA"]');
     expect(keyContrast.ratio, `texto de tecla (${theme})`).toBeGreaterThanOrEqual(4.5);
+
+    await page.locator('#typing-input').focus();
+    await expect.poll(async () => (await measureContrast('.typing-zone', { prop: 'borderTopColor' })).ratio,
+      { message: `borde de foco de práctica (${theme})` }).toBeGreaterThanOrEqual(3);
 
     const disabledNodeContrast = await measureContrast('.level-node:disabled');
     expect(disabledNodeContrast.ratio, `nodo deshabilitado (${theme})`).toBeGreaterThanOrEqual(4.5);

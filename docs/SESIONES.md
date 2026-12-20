@@ -1,5 +1,9 @@
 # Historial de cambios · Teclea.io
 
+## Contraste de estados interactivos
+
+Ajusté el foco de práctica, el gráfico, la espera y la barra de progreso del duelo, las marcas del teclado y los botones de registro y eliminación al pasar el puntero. Actualicé la tabla de contraste y amplié la prueba para ambos temas.
+
 ## Guía táctil de digitación
 
 En el celular cambié la frase de prueba por una guía de manos. Al tocar una letra se destaca su dedo y al tocar espacio se muestran los dos pulgares. Dejé el código de sala junto al botón para copiarlo y un enlace al GIF de la clase. Amplié las pruebas de Playwright para cubrir la guía y la práctica con teclado.

@@ -33,6 +33,7 @@
   --green-hover: #1b3d2b;
   --green-text: #244d38;
   --lime: #d4eb9f;
+  --lime-on-green: var(--lime);
   --lime-border: #6a8a3f;
   --lime-ink: #1b3620;
   --accent: #3e6d36;
@@ -100,6 +101,7 @@
   --green-hover: #245738;
   --green-text: #8ed87c;
   --lime: #a9db6b;
+  --lime-on-green: #c6ed8c;
   --lime-border: #82b54a;
   --lime-ink: #112416;
   --accent: #98d474;

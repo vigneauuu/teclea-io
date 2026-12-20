@@ -281,8 +281,8 @@
 .racer-progress::-webkit-progress-bar { background: var(--line); }
 .racer-progress::-webkit-progress-value { background: var(--ink-soft); border-radius: 10px; transition: width 0.18s ease-out; }
 .racer-progress::-moz-progress-bar { background: var(--ink-soft); border-radius: 10px; }
-.you .racer-progress::-webkit-progress-value { background: var(--green); }
-.you .racer-progress::-moz-progress-bar { background: var(--green); }
+.you .racer-progress::-webkit-progress-value { background: var(--green-text); }
+.you .racer-progress::-moz-progress-bar { background: var(--green-text); }
 
 .ready-row {
   display: flex;
@@ -304,7 +304,7 @@
 
 .race-typing-zone:focus-within,
 .race-typing-zone.is-locked:focus-within {
-  border-color: var(--green);
+  border-color: var(--green-text);
   box-shadow: 0 0 0 2px var(--line-strong);
 }
 
