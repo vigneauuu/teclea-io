@@ -2,6 +2,9 @@ data/*
 !data/.gitkeep
 .env
 .env.*
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
 *.pem
 .DS_Store
 /node_modules/
