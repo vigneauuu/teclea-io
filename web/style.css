@@ -2455,34 +2455,6 @@ th {
   }
 }
 
-@media (max-width: 560px) {
-  .practice,
-  .catalog,
-  .calibration,
-  .progress-list,
-  .race-arena,
-  .speed-result-card {
-    padding: 18px 16px;
-  }
-  .stat-grid-4 {
-    grid-template-columns: 1fr;
-  }
-  .finger-badge {
-    border-left: 0;
-    padding-left: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
-
 /* Duel track and start signal */
 .race-track-heading {
   display: flex;
@@ -2522,7 +2494,7 @@ th {
   border-color: var(--green);
   box-shadow: 0 0 0 2px var(--line-strong);
 }
-.race-typing-zone.has-errors { border-color: var(--bad, #ad2539); }
+.race-typing-zone.has-errors { border-color: var(--danger); }
 .race-typing-zone #race-input {
   position: absolute;
   left: 16px;
@@ -2539,11 +2511,11 @@ th {
   align-content: center;
   gap: 4px;
   border-radius: inherit;
-  background: var(--green-deep, #163728);
+  background: var(--green-hover);
   color: #fffefa;
   pointer-events: none;
 }
-.race-start span { font: 650 12px/1.2 var(--font-ui, system-ui); letter-spacing: .08em; text-transform: uppercase; }
+.race-start span { font: 650 12px/1.2 inherit; letter-spacing: .08em; text-transform: uppercase; }
 .race-start strong { font-size: clamp(40px, 9vw, 64px); font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1; }
 .race-start.is-go {
   inset: 7px 8px auto auto;
@@ -2565,7 +2537,23 @@ th {
 .race-keyboard-caption { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: 5px 9px; margin: 0 3px 8px; font-size: 13px; }
 #race-key-hint { color: var(--green); font-weight: 650; }
 .race-keyboard .keyboard-scroll { margin: 0; }
+
 @media (max-width: 560px) {
+  .practice,
+  .catalog,
+  .calibration,
+  .progress-list,
+  .race-arena,
+  .speed-result-card {
+    padding: 18px 14px;
+  }
+  .stat-grid-4 {
+    grid-template-columns: 1fr;
+  }
+  .finger-badge {
+    border-left: 0;
+    padding-left: 0;
+  }
   .race-typing-zone { min-height: 146px; padding: 14px; }
   .race-arena .racer { padding: 10px; gap: 8px; }
   .race-arena .racer-avatar { width: 28px; height: 28px; }
@@ -2575,10 +2563,26 @@ th {
     transform: translateX(-50%);
     width: min(240px, calc(100vw - 32px));
     min-height: 130px;
-    box-shadow: 0 10px 40px #1119;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
   }
   .race-start.is-go { inset: 32% auto auto 50%; width: auto; min-height: auto; }
 }
+
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .racer-progress::-webkit-progress-value { transition: none; }
+  *,
+  *::before,
+  *::after,
+  .racer-progress::-webkit-progress-value {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

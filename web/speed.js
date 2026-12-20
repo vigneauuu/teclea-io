@@ -99,51 +99,23 @@ function generateText(modeObj, corpusId) {
   return out.join(' ');
 }
 
-function buildSparklineSvg(series, errPoints) {
-  if (!series.length) return '';
-  const w = 520, h = 128, padL = 34, padR = 14, padT = 14, padB = 24;
-  const innerW = w - padL - padR;
-  const innerH = h - padT - padB;
-  const maxWpm = Math.max(30, Math.ceil(Math.max(...series) / 10) * 10);
-  const stepX = series.length > 1 ? innerW / (series.length - 1) : innerW;
-  const coords = series.map((v, i) => {
-    const x = padL + (series.length > 1 ? i * stepX : innerW / 2);
-    const y = padT + innerH - (Math.min(maxWpm, Math.max(0, v)) / maxWpm) * innerH;
-    return [Number(x.toFixed(1)), Number(y.toFixed(1))];
-  });
-  const linePoints = coords.map(([x, y]) => `${x},${y}`).join(' ');
-  const areaPath =
-    coords.length > 1
-      ? `M ${coords[0][0]},${padT + innerH} L ${coords.map(([x, y]) => `${x},${y}`).join(' L ')} L ${coords[coords.length - 1][0]},${padT + innerH} Z`
-      : '';
-  const midVal = Math.round(maxWpm / 2);
-  const errDots = errPoints
-    .filter(sec => sec >= 0 && sec < coords.length)
-    .map(sec => `<circle class="spark-err" cx="${coords[sec][0]}" cy="${coords[sec][1]}" r="3.6" />`)
-    .join('');
-
-  return `<div class="spark-wrap">
-    <div class="spark-header">
-      <span class="eyebrow">RITMO POR SEGUNDO (PPM)</span>
-      <span class="spark-legend"><i></i> Velocidad ${errPoints.length ? '<b class="spark-err-dot"></b> Errores' : ''}</span>
-    </div>
-    <svg class="spark-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Gráfica de palabras por minuto durante el test">
-      <line class="spark-grid" x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" />
-      <line class="spark-grid" x1="${padL}" y1="${padT + innerH / 2}" x2="${w - padR}" y2="${padT + innerH / 2}" />
-      <line class="spark-grid" x1="${padL}" y1="${padT + innerH}" x2="${w - padR}" y2="${padT + innerH}" />
-      <text class="spark-axis" x="${padL - 6}" y="${padT + 4}" text-anchor="end">${maxWpm}</text>
-      <text class="spark-axis" x="${padL - 6}" y="${padT + innerH / 2 + 4}" text-anchor="end">${midVal}</text>
-      <text class="spark-axis" x="${padL - 6}" y="${padT + innerH + 4}" text-anchor="end">0</text>
-      ${areaPath ? `<path class="spark-area" d="${areaPath}" />` : ''}
-      ${coords.length > 1 ? `<polyline class="spark-line" points="${linePoints}" />` : `<circle class="spark-point" cx="${coords[0][0]}" cy="${coords[0][1]}" r="4" />`}
-      ${errDots}
-      <text class="spark-axis" x="${padL}" y="${h - 6}" text-anchor="start">1 s</text>
-      <text class="spark-axis" x="${w - padR}" y="${h - 6}" text-anchor="end">${series.length} s</text>
-    </svg>
-  </div>`;
-}
-
-export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverlay, resolveStroke, syncKeyboardVisuals, tone, notify, getPrefs, onSaveRecord }) {
+export function createSpeed({
+  html,
+  raw,
+  renderHtml,
+  computeAccuracy,
+  computeWpm,
+  buildWpmChartSvg,
+  formatTypingHtml,
+  keyboard,
+  updateHandsOverlay,
+  resolveStroke,
+  syncKeyboardVisuals,
+  tone,
+  notify,
+  getPrefs,
+  onSaveRecord
+}) {
   let modeId = '30s';
   let corpusId = 'es';
   let showKeyboard = false;
@@ -160,6 +132,7 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
   let wpmSeries = [];
   let errSeconds = new Set();
   let lastResult = null;
+  let lastTypedIdx = -1;
   let rerender = () => {};
 
   const currentMode = () => MODES.find(m => m.id === modeId) || MODES[1];
@@ -171,9 +144,9 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
     }
   }
 
-  function reset(newText = true) {
+  function reset(regenerate = true) {
     stopTimer();
-    if (newText || !text) text = generateText(currentMode(), corpusId);
+    if (regenerate || !text) text = generateText(currentMode(), corpusId);
     typed = [];
     position = 0;
     errors = 0;
@@ -185,6 +158,7 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
     wpmSeries = [];
     errSeconds = new Set();
     lastResult = null;
+    lastTypedIdx = -1;
   }
 
   function calcLiveStats() {
@@ -193,10 +167,9 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
     for (let i = 0; i < typed.length; i++) {
       if (typed[i] === text[i]) correctChars++;
     }
-    const netWpm = elapsedSec > 0 ? Math.max(0, Math.round((correctChars / 5) / (elapsedSec / 60))) : 0;
-    const rawWpm = elapsedSec > 0 ? Math.max(0, Math.round((typed.length / 5) / (elapsedSec / 60))) : 0;
-    const totalPresses = correctChars + errors;
-    const accuracy = totalPresses > 0 ? Math.round((1000 * correctChars) / totalPresses) / 10 : 100;
+    const netWpm = Math.round(computeWpm(correctChars, elapsedSec));
+    const rawWpm = Math.round(computeWpm(typed.length, elapsedSec));
+    const accuracy = computeAccuracy(correctChars, errors);
     return { elapsedSec, correctChars, netWpm, rawWpm, accuracy };
   }
 
@@ -207,12 +180,12 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
     const { elapsedSec, correctChars, accuracy } = calcLiveStats();
     const mode = currentMode();
     const durationSec = mode.type === 'time' ? mode.value : Math.max(1, Math.round(elapsedSec * 10) / 10);
-    const finalWpm = Math.round(((correctChars / 5) / (durationSec / 60)) * 10) / 10;
-    const finalRaw = Math.round(((typed.length / 5) / (durationSec / 60)) * 10) / 10;
+    const finalWpm = computeWpm(correctChars, durationSec);
+    const finalRaw = computeWpm(typed.length, durationSec);
     if (!wpmSeries.length) wpmSeries.push(Math.round(finalWpm));
 
     const prevBest = getPrefs().freeStats?.bestWpm || 0;
-    const isNewRecord = finalWpm > prevBest && accuracy >= 80;
+    const isNewPersonalBest = finalWpm > prevBest && accuracy >= 80;
     lastResult = {
       wpm: finalWpm,
       rawWpm: finalRaw,
@@ -221,12 +194,11 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
       errors,
       bestStreak,
       durationSec,
-      mode: mode.id,
-      corpus: corpusId,
-      isNewRecord,
       series: [...wpmSeries],
-      errPoints: [...errSeconds]
+      errPoints: [...errSeconds],
+      isNewPersonalBest
     };
+
     onSaveRecord({ wpm: finalWpm, accuracy, mode: mode.id, corpus: corpusId, at: Date.now() });
     rerender();
   }
@@ -235,21 +207,8 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
     const targetEl = document.querySelector('#speed-target');
     if (!targetEl) return;
 
-    targetEl.innerHTML = formatTypingHtml
-      ? formatTypingHtml(text, position, typed)
-      : [...text]
-          .map((c, i) => {
-            if (i < position) {
-              const ch = typed[i];
-              const ok = ch === c;
-              const shown = ok ? c : ch === ' ' ? '␣' : ch;
-              return `<span class="${ok ? 'typed' : 'wrong'}">${esc(shown)}</span>`;
-            }
-            return `<span class="${i === position ? 'cursor' : ''}">${esc(c)}</span>`;
-          })
-          .join('');
+    renderHtml(targetEl, raw(formatTypingHtml(text, position, typed, Infinity, lastTypedIdx)));
 
-    // Smooth auto-scroll inside fixed-height typing box so cursor stays visible on row 1-2
     const cursorEl = targetEl.querySelector('.cursor');
     const scroller = document.querySelector('#speed-scroller');
     if (cursorEl && scroller) {
@@ -267,7 +226,7 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
     const progEl = document.querySelector('#speed-progress');
 
     if (wpmEl) wpmEl.textContent = String(netWpm);
-    if (accEl) accEl.innerHTML = `${Math.round(accuracy)}<span>%</span>`;
+    if (accEl) renderHtml(accEl, html`${Math.round(accuracy)}<span>%</span>`);
     if (streakEl) streakEl.textContent = String(streak);
 
     if (mode.type === 'time') {
@@ -331,6 +290,7 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
     if (typed.length > 0) {
       typed.pop();
       position = typed.length;
+      lastTypedIdx = -1;
       const hasWrong = typed.some((ch, idx) => ch !== text[idx]);
       document.querySelector('#speed-zone')?.classList.toggle('mistake', hasWrong);
       draw();
@@ -344,10 +304,12 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
       startLoop();
     }
     const mode = currentMode();
+    const zone = document.querySelector('#speed-zone');
     for (const c of value.normalize('NFC')) {
       if (position >= text.length) break;
       const correct = c === text[position];
       typed[position] = c;
+      lastTypedIdx = position;
       position = typed.length;
       if (correct) {
         streak++;
@@ -359,10 +321,14 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
         errSeconds.add(secIdx);
       }
       tone(!correct);
-      document.querySelector('#speed-zone')?.classList.toggle('mistake', !correct);
+      if (zone) {
+        zone.classList.toggle('mistake', !correct);
+        zone.classList.remove('flash-ok', 'flash-err');
+        void zone.offsetWidth;
+        zone.classList.add(correct ? 'flash-ok' : 'flash-err');
+      }
     }
 
-    // Extend text dynamically in time mode if user is super fast
     if (mode.type === 'time' && text.length - position < 80) {
       text += ' ' + generateText(mode, corpusId);
     }
@@ -379,12 +345,12 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
     const best = getPrefs().freeStats?.bestWpm || 0;
     const showHands = getPrefs().showHands !== false;
 
-    const toolbar = `<div class="speed-toolbar">
+    const toolbar = html`<div class="speed-toolbar">
       <div class="pill-group" role="group" aria-label="Duración o extensión">
-        ${MODES.map(m => `<button type="button" class="pill-btn ${modeId === m.id ? 'active' : ''}" data-speed-mode="${m.id}">${m.label}</button>`).join('')}
+        ${MODES.map(m => html`<button type="button" class="pill-btn ${modeId === m.id ? 'active' : ''}" data-speed-mode="${m.id}">${m.label}</button>`)}
       </div>
       <div class="pill-group" role="group" aria-label="Tipo de texto">
-        ${CORPORA.map(c => `<button type="button" class="pill-btn ${corpusId === c.id ? 'active' : ''}" data-speed-corpus="${c.id}">${c.label}</button>`).join('')}
+        ${CORPORA.map(c => html`<button type="button" class="pill-btn ${corpusId === c.id ? 'active' : ''}" data-speed-corpus="${c.id}">${c.label}</button>`)}
       </div>
       <div class="speed-toggles">
         <button type="button" class="text-button" data-speed-action="toggle-kb">${showKeyboard ? '⌨ Ocultar teclado' : '⌨ Ver teclado'}</button>
@@ -393,14 +359,16 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
     </div>`;
 
     if (finished && lastResult) {
-      return `<div class="learn-container">
+      return html`<div class="learn-container">
         <div class="page-heading compact-heading">
           <div>
-            <p class="eyebrow">TEST DE VELOCIDAD · RESULTADO</p>
-            <h1>${lastResult.wpm} <span class="unit-accent">ppm</span>${lastResult.isNewRecord ? ' <span class="record-badge">★ Nuevo récord</span>' : ''}</h1>
+            <p class="eyebrow">TEST DE VELOCIDAD · MARCA PERSONAL</p>
+            <h1>${lastResult.wpm} <span class="unit-accent">ppm</span>${
+              lastResult.isNewPersonalBest ? html` <span class="record-badge">★ Nueva marca personal</span>` : ''
+            }</h1>
           </div>
           <div class="heading-actions">
-            <button type="button" class="button dark btn-lg" data-speed-action="restart">Siguiente test (Enter ↵) ↻</button>
+            <button type="button" class="button dark btn-lg" data-speed-action="restart">↻ Reintentar (Enter ↵)</button>
           </div>
         </div>
         ${toolbar}
@@ -427,22 +395,22 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
               <strong>${lastResult.correctChars}<small> / ${lastResult.errors} err</small></strong>
             </div>
           </div>
-          ${buildSparklineSvg(lastResult.series, lastResult.errPoints)}
+          ${raw(buildWpmChartSvg(lastResult.series, lastResult.errPoints, { label: 'Ritmo por segundo (PPM)' }))}
           <div class="result-footer-row">
-            <span class="microcopy">Modo: <b>${esc(mode.label)}</b> · Texto: <b>${esc(CORPORA.find(c => c.id === corpusId)?.label || corpusId)}</b> · Récord personal: <b>${Math.max(best, lastResult.wpm)} ppm</b></span>
-            <button type="button" class="button dark" data-speed-action="restart">Intentar otra vez (Tab) ↻</button>
+            <span class="microcopy">Modo: <b>${mode.label}</b> · Texto: <b>${CORPORA.find(c => c.id === corpusId)?.label || corpusId}</b> · Tu mejor marca: <b>${Math.max(best, lastResult.wpm)} ppm</b></span>
+            <button type="button" class="button dark btn-lg" data-speed-action="restart">↻ Reintentar (Tab)</button>
           </div>
         </section>
       </div>`;
     }
 
-    return `<div class="learn-container">
+    return html`<div class="learn-container">
       <div class="page-heading compact-heading">
         <div>
           <p class="eyebrow">MODO LIBRE · TEST DE VELOCIDAD</p>
           <h1>Mide tu ritmo<span class="dot">.</span></h1>
         </div>
-        ${best > 0 ? `<span class="mode-badge">★ Récord personal: ${best} ppm</span>` : '<span class="mode-badge">Empieza a escribir directo</span>'}
+        ${best > 0 ? html`<span class="mode-badge">★ Tu mejor marca: ${best} ppm</span>` : html`<span class="mode-badge">Empieza a escribir directo</span>`}
       </div>
       ${toolbar}
       <section class="card practice speed-card">
@@ -474,7 +442,8 @@ export function createSpeed({ esc, formatTypingHtml, keyboard, updateHandsOverla
     const input = document.querySelector('#speed-input');
     draw();
     if (!input) return;
-    input.focus({ preventScroll: true });
+    const isCoarse = matchMedia('(pointer: coarse)').matches;
+    if (!isCoarse) input.focus({ preventScroll: true });
     document.querySelector('#speed-zone')?.addEventListener('click', () => input.focus({ preventScroll: true }));
     input.addEventListener('paste', e => {
       e.preventDefault();

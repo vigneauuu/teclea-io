@@ -2,6 +2,9 @@
 export function createOnline({
   api,
   esc,
+  html,
+  raw,
+  renderHtml,
   formatTypingHtml,
   keyboard,
   syncKeyboardVisuals,
@@ -94,9 +97,8 @@ export function createOnline({
     <section class="card guest-duel-card">
       <div class="guest-duel-body">
         ${hasInvite ? `<div class="invite-pill">Tienes una invitación lista para la sala <strong>${esc(joinCode)}</strong></div>` : ''}
-        <span class="lobby-icon" aria-hidden="true">↗↙</span>
         <h2>${hasInvite ? 'Crea una cuenta rápida para unirte' : 'Necesitas un usuario para jugar 1v1'}</h2>
-        <p>Las salas sincronizan tu nombre, velocidad y resultado en tiempo real desde el servidor. Crear tu cuenta toma 10 segundos (usuario + contraseña de al menos 4 caracteres) y conserva todo tu progreso local.</p>
+        <p>Las salas sincronizan tu nombre, velocidad y resultado en tiempo real desde el servidor. Crear tu cuenta toma 10 segundos (usuario + contraseña de al menos 8 caracteres) y conserva todo tu progreso local.</p>
         <div class="guest-duel-actions">
           <button type="button" class="button dark btn-lg" data-online="auth-register">Crear cuenta y jugar ↗</button>
           <button type="button" class="button" data-online="auth-login">Ya tengo cuenta</button>
@@ -187,15 +189,15 @@ export function createOnline({
       <div id="race-result" class="result" role="status" hidden></div>
       <div class="race-keyboard">
         <div class="race-keyboard-caption"><b>Teclado de apoyo</b><span id="race-key-hint"></span></div>
-        ${keyboard('base', showHands())}
+        ${keyboard('base', showHands()).value}
       </div>
     </section>`;
   }
 
   function render() {
     active = true;
-    if (!isLoggedIn()) return guestPreview();
-    return room ? arena() : lobby();
+    if (!isLoggedIn()) return raw(guestPreview());
+    return raw(room ? arena() : lobby());
   }
 
   function flashMistake() {
@@ -216,35 +218,33 @@ export function createOnline({
 
     const racersEl = document.querySelector('#racers');
     if (racersEl) {
-      const html =
-        room.players
-          .map(p => {
-            const pos = p.you ? localPosition : p.position;
-            const pct = Math.round((pos / room.text.length) * 100);
-            const errors = p.you ? localErrors : p.errors;
-            const accuracy = pos + errors ? Math.round(100 * pos / (pos + errors)) : 100;
-            const elapsed = Math.max(1000, now() - room.starts);
-            const speed = running && p.you ? Math.round(pos / 5 * 60000 / elapsed) : p.wpm;
-            const state = room.ended ? (room.winner === p.username ? 'Ganó' : 'Finalizó') : running ? `${pct} %` : p.ready ? 'Listo' : 'Esperando';
-            return `<div class="racer ${p.you ? 'you' : ''} ${room.winner === p.username ? 'winner' : ''}">
-              <span class="racer-avatar">${esc(p.username[0].toUpperCase())}</span>
-              <div class="racer-main">
-                <div class="racer-head">
-                  <b>${esc(p.username)} ${p.you ? '<small>TÚ</small>' : ''}</b>
-                  <span class="racer-stats">${speed} ppm · ${accuracy} % precisión</span>
-                </div>
-                <progress class="racer-progress" value="${pos}" max="${room.text.length}" aria-label="Avance de ${esc(p.username)}"></progress>
-              </div>
-              <span class="racer-state ${p.ready ? 'is-ready' : ''}">${state}</span>
-            </div>`;
-          })
-          .join('') +
-        (room.players.length < 2
-          ? '<div class="racer waiting"><span class="racer-avatar">?</span><div class="racer-main"><div class="racer-head"><b>Esperando a tu rival</b></div><small class="racer-sub">Comparte el código o enlace de arriba para invitar.</small></div><span class="racer-state">Pendiente</span></div>'
-          : '');
-      if (html !== renderedRacers) {
-        racersEl.innerHTML = html;
-        renderedRacers = html;
+      const racersMarkup = html`${room.players.map(p => {
+        const pos = p.you ? localPosition : p.position;
+        const pct = Math.round((pos / room.text.length) * 100);
+        const errors = p.you ? localErrors : p.errors;
+        const accuracy = pos + errors ? Math.round((100 * pos) / (pos + errors)) : 100;
+        const elapsed = Math.max(1000, now() - room.starts);
+        const speed = running && p.you ? Math.round(((pos / 5) * 60000) / elapsed) : p.wpm;
+        const state = room.ended ? (room.winner === p.username ? 'Ganó' : 'Finalizó') : running ? `${pct} %` : p.ready ? 'Listo' : 'Esperando';
+        return html`<div class="racer ${p.you ? 'you' : ''} ${room.winner === p.username ? 'winner' : ''}">
+          <span class="racer-avatar">${p.username[0].toUpperCase()}</span>
+          <div class="racer-main">
+            <div class="racer-head">
+              <b>${p.username} ${p.you ? html`<small>TÚ</small>` : ''}</b>
+              <span class="racer-stats">${speed} ppm · ${accuracy} % precisión</span>
+            </div>
+            <progress class="racer-progress" value="${pos}" max="${room.text.length}" aria-label="Avance de ${p.username}"></progress>
+          </div>
+          <span class="racer-state ${p.ready ? 'is-ready' : ''}">${state}</span>
+        </div>`;
+      })}${
+        room.players.length < 2
+          ? html`<div class="racer waiting"><span class="racer-avatar">?</span><div class="racer-main"><div class="racer-head"><b>Esperando a tu rival</b></div><small class="racer-sub">Comparte el código o enlace de arriba para invitar.</small></div><span class="racer-state">Pendiente</span></div>`
+          : ''
+      }`;
+      if (racersMarkup.value !== renderedRacers) {
+        renderHtml(racersEl, racersMarkup);
+        renderedRacers = racersMarkup.value;
       }
     }
     const rival = room.players.find(p => !p.you);
@@ -283,7 +283,7 @@ export function createOnline({
     const textSignature = JSON.stringify([room.text, localPosition, wrongKeys]);
     if (textEl && textSignature !== renderedText) {
       const typed = [...room.text.slice(0, localPosition), ...wrongKeys];
-      textEl.innerHTML = formatTypingHtml(room.text, typed.length, typed, localPosition);
+      renderHtml(textEl, raw(formatTypingHtml(room.text, typed.length, typed, localPosition, typed.length - 1)));
       renderedText = textSignature;
     }
 
@@ -330,17 +330,20 @@ export function createOnline({
           : room.winner
             ? 'Buena carrera. ¿Otra ronda?'
             : '¡Empate perfecto!';
-      const summary = room.players.map(p => `${esc(p.username)}: ${p.wpm} ppm (${p.accuracy}%)`).join(' · ');
-      resultEl.innerHTML = `<div class="result-banner">
-        <div>
-          <b>${headline}</b>
-          <p>${esc(message)} ${summary}</p>
-        </div>
-        <div class="result-actions">
-          <button type="button" class="button dark" data-online="rematch">Nueva sala 1v1 ↗</button>
-          <button type="button" class="button" data-online="leave">Volver al lobby</button>
-        </div>
-      </div>`;
+      const summary = room.players.map(p => `${p.username}: ${p.wpm} ppm (${p.accuracy}%)`).join(' · ');
+      renderHtml(
+        resultEl,
+        html`<div class="result-banner">
+          <div>
+            <b>${headline}</b>
+            <p>${message} ${summary}</p>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="button dark btn-lg" data-online="rematch">Nueva sala 1v1 ↗</button>
+            <button type="button" class="button" data-online="leave">Volver al lobby</button>
+          </div>
+        </div>`
+      );
     }
   }
 
