@@ -137,7 +137,7 @@ export function createAuth({
       html`<div class="auth-shell">
         <section class="auth-story">
           <div class="auth-story-top">
-            <a class="logo" href="#" aria-label="Teclea.io"><span>t<span class="logo-dot">.</span></span>teclea<span class="logo-suffix">.io</span></a>
+            <a class="logo" href="#" aria-label="Teclea.io"><span aria-hidden="true">t<span class="logo-dot">.</span></span>teclea<span class="logo-suffix">.io</span></a>
             <div class="auth-story-toggles">
               <button type="button" class="mini-link" data-auth-action="toggle-motion" title="Reducir animaciones">${prefs.reducedMotion ? '✦ Sin animación' : '✦ Animaciones'}</button>
               <button type="button" class="mini-link" data-auth-action="toggle-theme" title="Cambiar tema">${prefs.theme === 'dark' ? '☀ Claro' : '☾ Oscuro'}</button>
@@ -204,7 +204,7 @@ export function createAuth({
                 <label for="rec-password">Nueva contraseña</label>
                 <div class="password-field">
                   <input id="rec-password" name="newPassword" type="password" autocomplete="new-password" minlength="${PASSWORD_MIN_LENGTH}" maxlength="${PASSWORD_MAX_LENGTH}" required placeholder="Mínimo ${PASSWORD_MIN_LENGTH} caracteres">
-                  <button type="button" class="password-toggle" id="toggle-pass" aria-label="Alternar visibilidad">Ver</button>
+                  <button type="button" class="password-toggle" id="toggle-pass" aria-label="Ver contraseña">Ver</button>
                 </div>
                 <p id="auth-error" class="form-error" role="alert"></p>
                 <button class="button dark btn-xl" type="submit">Actualizar contraseña ↗</button>
@@ -216,7 +216,7 @@ export function createAuth({
                 <label for="password">Contraseña</label>
                 <div class="password-field">
                   <input id="password" name="password" type="password" autocomplete="${isReg ? 'new-password' : 'current-password'}" minlength="${PASSWORD_MIN_LENGTH}" maxlength="${PASSWORD_MAX_LENGTH}" required placeholder="Mínimo ${PASSWORD_MIN_LENGTH} caracteres">
-                  <button type="button" class="password-toggle" id="toggle-pass" aria-label="Alternar visibilidad">Ver</button>
+                  <button type="button" class="password-toggle" id="toggle-pass" aria-label="Ver contraseña">Ver</button>
                 </div>
                 <p id="auth-error" class="form-error" role="alert"></p>
                 <button class="button dark btn-xl" type="submit">${isReg ? 'Crear cuenta y entrar' : 'Iniciar sesión'} ↗</button>
@@ -241,6 +241,7 @@ export function createAuth({
       const showing = inp.type === 'text';
       inp.type = showing ? 'password' : 'text';
       btn.textContent = showing ? 'Ver' : 'Ocultar';
+      btn.setAttribute('aria-label', btn.textContent + ' contraseña');
       inp.focus();
     });
 

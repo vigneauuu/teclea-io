@@ -400,7 +400,7 @@ function renderHeader() {
         <button type="button" class="mini-link mini-link-accent" data-action="open-auth-register">Crear cuenta</button>`;
 
   return html`<header class="mini-header">
-    <a class="logo logo-sm" href="#" aria-label="Teclea.io inicio"><span>t<span class="logo-dot">.</span></span>teclea<span class="logo-suffix">.io</span></a>
+    <a class="logo logo-sm" href="#" aria-label="Teclea.io inicio"><span aria-hidden="true">t<span class="logo-dot">.</span></span>teclea<span class="logo-suffix">.io</span></a>
     <nav class="mini-nav" aria-label="Navegación principal">
       ${NAV_ITEMS.map(
         item =>
@@ -550,9 +550,7 @@ const mobileNotice = createMobileNotice({
     prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
     await savePrefs();
   },
-  onContinueAnyway: () => {
-    render();
-  }
+  onContinueAnyway: openInitialView
 });
 
 function render() {
@@ -607,10 +605,6 @@ async function handleClick(e) {
   if (!b) return;
 
   if (isTouchDeviceWithoutDesktop()) {
-    if (b.matches('a.logo')) {
-      e.preventDefault();
-      return;
-    }
     await mobileNotice.handleAction(b);
     return;
   }
@@ -786,26 +780,30 @@ window.addEventListener('resize', () => {
   if (view === 'learn') lessonsCtrl.onResize();
 });
 
+async function openInitialView() {
+  if (!isTouchDeviceWithoutDesktop()) {
+    kb.fetchHandsSvg();
+    if (session.user && pendingInvite.length === 6) {
+      const code = pendingInvite;
+      pendingInvite = '';
+      view = 'online';
+      render();
+      await online.join(code);
+      return;
+    }
+  }
+  view = 'home';
+  render();
+}
+
 async function boot() {
-  kb.fetchHandsSvg();
   try {
     const data = await api('lessons');
     lessons = data.lessons || [];
     await refresh();
     lessonsCtrl.setSelected(nextLessonIndex(progress(), lessons.length));
-    if (pendingInvite.length === 6) {
-      online.setJoinCode(pendingInvite);
-      if (session.user && !isTouchDeviceWithoutDesktop()) {
-        view = 'online';
-        render();
-        const code = pendingInvite;
-        pendingInvite = '';
-        await online.join(code);
-        return;
-      }
-    }
-    view = 'home';
-    render();
+    if (pendingInvite.length === 6) online.setJoinCode(pendingInvite);
+    await openInitialView();
   } catch (err) {
     renderHtml(
       '#app',

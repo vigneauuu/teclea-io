@@ -1,5 +1,9 @@
 # Historial de cambios · Teclea.io
 
+## Invitaciones y carga de las manos
+
+Corregí la entrada al duelo cuando ya tengo sesión iniciada y conecto un teclado al celular. Ahora la invitación que abrí tiene prioridad sobre una sala anterior. La guía táctil usa los dibujos que ya trae la página. El SVG de la práctica se descarga una sola vez al usar el teclado físico. Si falla, la clase sigue funcionando. También ajusté el nombre y el foco de los controles al cambiar de tema.
+
 ## Alcance de la revisión del historial
 
 Aclaré en el README qué decisiones tomé y cómo uso asistentes de IA. Revisé ocho cadenas en los commits disponibles con `git log --all` y `git grep`. Encontré referencias a una instalación local y a un alojamiento anterior. No reescribí el historial. La búsqueda solo cubre las cadenas revisadas.

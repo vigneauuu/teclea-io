@@ -485,7 +485,8 @@ export function createOnline({
       join(document.querySelector('#room-code').value);
     });
 
-    if (!room && resumeCode) {
+    // Una invitación explícita tiene prioridad sobre una sala de la pestaña anterior.
+    if (!room && resumeCode && joinCode.length !== 6) {
       const code = resumeCode;
       resumeCode = '';
       join(code, true);
@@ -582,6 +583,7 @@ export function createOnline({
       adopt(d.duel, sentAt);
       seq = you().seq;
       localPosition = you().position;
+      resumeCode = '';
       joinCode = '';
       rerender();
     } catch (e) {

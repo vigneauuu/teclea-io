@@ -70,6 +70,7 @@ const POPULAR_PRESETS = [
 
 export function createKeyboardUI({ getPrefs, setPrefs, savePrefs, cleanCustomMap, notify, rerender, onDone }) {
   let handsSvgDoc = null;
+  let handsRequest;
   let calibrating = false;
   let activeLayer = 'base';
   let brand = 'ASUS';
@@ -80,8 +81,12 @@ export function createKeyboardUI({ getPrefs, setPrefs, savePrefs, cleanCustomMap
     return ['ansi', 'iso'].includes(g) ? g : layout().shape;
   };
 
-  async function fetchHandsSvg() {
-    if (handsSvgDoc) return handsSvgDoc;
+  function fetchHandsSvg() {
+    // Precarga y pulsaciones comparten una sola petición por página.
+    return handsRequest ??= loadHandsSvg();
+  }
+
+  async function loadHandsSvg() {
     try {
       const res = await fetch('/hands.svg');
       if (!res.ok) return null;
@@ -152,7 +157,9 @@ export function createKeyboardUI({ getPrefs, setPrefs, savePrefs, cleanCustomMap
     let svg = container.querySelector('#hand-both');
     if (!svg) {
       if (!handsSvgDoc) {
-        fetchHandsSvg().then(() => updateHandsOverlay(stroke));
+        fetchHandsSvg().then(hands => {
+          if (hands && container.isConnected) updateHandsOverlay(stroke);
+        });
         return;
       }
       renderHtml(container, '');

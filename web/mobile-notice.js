@@ -56,8 +56,8 @@ export function createMobileNotice({ getPrefs, getInviteCode, notify, tone, onTo
       '#app',
       html`<div class="mobile-shell">
         <header class="mobile-header">
-          <a class="logo logo-sm" href="#" aria-label="Teclea.io"><span>t<span class="logo-dot">.</span></span>teclea<span class="logo-suffix">.io</span></a>
-          <button type="button" class="mini-link theme-btn" data-mobile-action="toggle-theme" aria-label="Cambiar tema">${prefs.theme === 'dark' ? '☀ Claro' : '☾ Oscuro'}</button>
+          <span class="logo logo-sm"><span aria-hidden="true">t<span class="logo-dot">.</span></span>teclea<span class="logo-suffix">.io</span></span>
+          <button type="button" class="mini-link theme-btn" data-mobile-action="toggle-theme" title="Cambiar tema"><span aria-hidden="true">${prefs.theme === 'dark' ? '☀' : '☾'}</span>${prefs.theme === 'dark' ? 'Claro' : 'Oscuro'}</button>
         </header>
 
         <main class="mobile-main">
@@ -134,10 +134,11 @@ export function createMobileNotice({ getPrefs, getInviteCode, notify, tone, onTo
       case 'toggle-theme':
         await onToggleTheme();
         render();
+        $('[data-mobile-action="toggle-theme"]').focus({ preventScroll: true });
         return true;
       case 'continue-anyway':
         sessionStorage.setItem('teclea-desktop-override', '1');
-        onContinueAnyway();
+        await onContinueAnyway();
         return true;
       default:
         return false;

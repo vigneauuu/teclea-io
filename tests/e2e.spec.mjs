@@ -137,6 +137,10 @@ test('móvil táctil con enlace de duelo (?sala=ABC234) muestra aviso amable sin
   const page = await mobileCtx.newPage();
 
   try {
+    const handsRequests = [];
+    page.on('request', req => {
+      if (new URL(req.url()).pathname === '/hands.svg') handsRequests.push(req.url());
+    });
     await page.goto('/?sala=ABC234');
     await expect(page.locator('.mobile-hero-card h1')).toContainText('Para practicar necesitas un teclado físico');
     await expect(page.locator('.mobile-invite-code')).toHaveText('ABC234');
@@ -161,14 +165,72 @@ test('móvil táctil con enlace de duelo (?sala=ABC234) muestra aviso amable sin
       keys.every(k => k.offsetWidth >= 44 && k.offsetHeight >= 44)
     )).toBe(true);
 
+    const theme = page.locator('[data-mobile-action="toggle-theme"]');
+    await expect(theme).toHaveAccessibleName('Oscuro');
+    await theme.tap();
+    await expect(theme).toHaveAccessibleName('Claro');
+    await expect(theme).toBeFocused();
+    await expect(page.locator('.mobile-invite-code')).toHaveText('ABC234');
+    await expect(demo.locator('[data-touch-key=" "]')).toHaveAttribute('aria-pressed', 'true');
+    expect(handsRequests).toHaveLength(0);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
     await page.getByRole('button', { name: /Tengo un teclado físico conectado/ }).tap();
     await expect(page.locator('.mobile-shell')).toHaveCount(0);
     await expect(page.locator('#demo-target .cursor')).toHaveCount(1);
+    await expect.poll(() => handsRequests.length).toBe(1);
   } finally {
     await mobileCtx.close();
   }
+});
+
+test('con sesión iniciada, el teclado físico abre la sala invitada una sola vez', async ({ browser, page }) => {
+  await registerUser(page, 'anfitrion_movil', 'ClaveSegura2026!');
+  await page.locator('.mini-nav [data-view="online"]').click();
+  await page.locator('[data-online="create"]').click();
+  const code = (await page.locator('.room-code-box strong').innerText()).trim();
+
+  const visitor = await browser.newPage();
+  try {
+    await registerUser(visitor, 'visita_movil', 'ClaveSegura2026!');
+    const mobile = await browser.newPage({
+      isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 },
+      storageState: await visitor.context().storageState()
+    });
+    try {
+      await mobile.addInitScript(() => sessionStorage.setItem('teclea-room', 'OLD234'));
+      const attempts = [];
+      mobile.on('request', req => {
+        if (req.url().endsWith('/api/duels/join')) attempts.push(req.postDataJSON().code);
+      });
+      await mobile.goto('/?sala=' + code);
+      await expect(mobile.locator('.mobile-invite-code')).toHaveText(code);
+      expect(attempts).toHaveLength(0);
+      await mobile.locator('[data-mobile-action="continue-anyway"]').tap();
+      await expect(mobile.locator('.room-code-box strong')).toHaveText(code);
+      await expect(page.locator('#racers .racer')).toHaveCount(2);
+      expect(attempts).toEqual([code]);
+    } finally {
+      await mobile.close();
+    }
+  } finally {
+    await visitor.close();
+  }
+});
+
+test('si falla el SVG de las manos, la práctica continúa sin repetir la descarga', async ({ page }) => {
+  let requests = 0;
+  await page.route('**/hands.svg', route => {
+    requests++;
+    return route.abort();
+  });
+  await page.goto('/');
+  await page.locator('[data-action="enter-guest"]').click();
+  await page.locator('[data-action="enter-typing"]').click();
+  const first = await page.locator('#target .cursor').innerText();
+  await typeIntoInput(page, '#typing-input', first);
+  await expect(page.locator('#target .typed')).toHaveText(first);
+  expect(requests).toBe(1);
 });
 
 test('el escritorio conserva la práctica con cursor y responde al teclado', async ({ page }) => {

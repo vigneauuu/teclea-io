@@ -22,8 +22,10 @@ npm run test:e2e
   1. Fuentes autoalojadas (`Inter Variable`), validación de contraseña, registro + código de recuperación, tema oscuro, completar Clase 1 con gráfica de PPM y resumen «Tu última sesión».
   2. Duelo 1v1 sincronizado entre dos contextos de navegador independientes.
   3. Pantalla móvil táctil (`390×844`) con enlace `?sala=ABC234`, sin cursor ni desborde horizontal. La guía muestra el dedo y la mano, y permite abrir la práctica con teclado conectado.
-  4. Práctica en escritorio con cursor y primera letra escrita con el teclado.
-  5. Medición automática de contraste WCAG AA (considerando opacidad efectiva) en 5 elementos clave (subtítulo del hero, etiquetas de tarjetas, texto de teclas, placeholders, mensaje de error) además del borde de input, controles deshabilitados, foco de práctica, punto del logo y botón para crear cuenta bajo el puntero, en tema claro y oscuro.
+  4. Invitación en el celular con una sesión iniciada y una sala anterior. La guía no entra a la partida hasta que se confirma el teclado físico. Entonces se envía una sola petición de unión con el código de la URL.
+  5. Fallo de carga de `hands.svg`. La primera pulsación se registra aunque el SVG no esté disponible y no se repite la descarga.
+  6. Práctica en escritorio con cursor y primera letra escrita con el teclado.
+  7. Medición automática de contraste WCAG AA (considerando opacidad efectiva) en 5 elementos clave (subtítulo del hero, etiquetas de tarjetas, texto de teclas, placeholders, mensaje de error) además del borde de input, controles deshabilitados, foco de práctica, punto del logo y botón para crear cuenta bajo el puntero, en tema claro y oscuro.
 
 ## Medición de contraste WCAG 2.1 AA
 

@@ -14,7 +14,7 @@ Despliegue único **Vercel + Turso** sin frameworks pesados en runtime:
 - `api/teclea.mjs` y `cloud/vercel-entry.mjs`: entrypoint serverless y servidor de assets estáticos con CSP estricta (`font-src 'self'`).
 - `cloud/api.mjs`, `cloud/security.mjs`, `cloud/race.mjs`, `cloud/db-adapter.mjs`: API, seguridad (`scrypt` + sesiones + CSRF + recuperación), duelos 1v1 y adaptador Turso / `node:sqlite`.
 - `drizzle/`: migraciones SQL aplicadas automáticamente al iniciar la base de datos.
-- `web/mobile-notice.js` muestra la guía táctil sin frase ni cursor. Mantener el código de sala arriba y el acceso a la práctica para quienes conectan un teclado.
+- `web/mobile-notice.js` muestra la guía táctil sin frase ni cursor. Mantener el código de sala arriba y el acceso a la práctica para quienes conectan un teclado. La guía tiene sus propias manos en línea. Reservar `hands.svg` para la práctica y usar `openInitialView` al pasar al teclado físico para respetar las invitaciones pendientes.
 - `tests/e2e.spec.mjs`: pruebas end-to-end con Playwright contra el servidor local.
 
 Requiere Node.js 22.13+:
